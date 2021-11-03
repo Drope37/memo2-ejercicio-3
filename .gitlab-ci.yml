@@ -52,7 +52,7 @@ deploy_staging_job:
   before_script:
     - apk add curl
     - echo -n $CI_JOB_TOKEN | docker login -u gitlab-ci-token --password-stdin $CI_REGISTRY
-    - docker login -u _ -p $HEROKU_APY_KEY registry.heroku.com
+    - docker login -u _ -p $HEROKU_API_KEY registry.heroku.com
   script:
     - VERSION=$(cat VERSION.txt)
     - docker pull $REGISTRY_URL/$CI_PROJECT_NAME:$VERSION
