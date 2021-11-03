@@ -15,6 +15,7 @@ variables:
 stages:
   - build
   - package
+  - deploy_staging
 
 job_build:
   stage: build
@@ -43,3 +44,24 @@ package_job:
     - docker push $REGISTRY_URL/$CI_PROJECT_NAME:latest
   only:
     - tags
+
+deploy_staging_job:
+  stage: deploy_staging
+  environment: staging
+  image: docker:stable
+  before_script:
+    - apk add curl
+    - echo -n $CI_JOB_TOKEN | docker login -u gitlab-ci-token --password-stdin $CI_REGISTRY
+    - docker login -u _ -p $HEROKU_APY_KEY registry.heroku.com
+  script:
+    - VERSION=$(cat VERSION.txt)
+    - docker pull $REGISTRY_URL/$CI_PROJECT_NAME:$VERSION
+    - docker tag $REGISTRY_URL/$CI_PROJECT_NAME:$VERSION registry.heroku.com/$HEROKU_APP/web
+    - docker push registry.heroku.com/$HEROKU_APP/web
+    - export IMAGE_ID=`docker inspect registry.heroku.com/$HEROKU_APP/web --format={{.Id}}`
+    - echo $IMAGE_ID
+    - ./scripts/deploy_app.sh
+    - ./scripts/smoke_test.sh $HEROKU_APP.herokuapp.com $VERSION
+  only:
+    - tags
+    
