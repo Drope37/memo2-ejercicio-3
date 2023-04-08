@@ -1,4 +1,6 @@
-image: ruby:2.7.5
+image: ruby:3.1.2
+include:
+  - template: Code-Quality.gitlab-ci.yml
 services:
   - postgres:9.5
   - docker:dind
@@ -16,7 +18,12 @@ stages:
   - package
   - deploy_staging
 
-job_build:
+code_quality:
+  stage: build
+  artifacts:
+    paths: [gl-code-quality-report.json]
+
+job_build_and_test:
   stage: build
   script:
     - apt-get update -qq && apt-get install -y -qq postgresql postgresql-contrib libpq-dev cmake
@@ -28,6 +35,18 @@ job_build:
     paths:
       - VERSION.txt
       - reports/
+    - ruby -v
+    - which ruby
+    - gem install bundler -v 2.3.19 --no-document
+    - bundle install --without staging production
+    - RACK_ENV=test bundle exec rake build_server
+  artifacts:
+    when: always
+    paths:
+      - reports/
+    reports:
+      junit: reports/spec/rspec.xml
+
 
 package_job:
   stage: package
@@ -63,4 +82,5 @@ deploy_staging_job:
     - ./scripts/smoke_test.sh $HEROKU_APP.herokuapp.com $VERSION
   only:
     - tags
+  when: manual    
     
