@@ -29,24 +29,15 @@ job_build_and_test:
     - apt-get update -qq && apt-get install -y -qq postgresql postgresql-contrib libpq-dev cmake
     - gem install bundler -v 2.1.4 --no-document
     - bundle install --without staging production
-    - RACK_ENV=test bundle exec rake
-    - RACK_ENV=ci bundle exec rake version > VERSION.txt
-  artifacts:
-    paths:
-      - VERSION.txt
-      - reports/
-    - ruby -v
-    - which ruby
-    - gem install bundler -v 2.3.19 --no-document
-    - bundle install --without staging production
     - RACK_ENV=test bundle exec rake build_server
+    - RACK_ENV=ci bundle exec rake version > VERSION.txt
   artifacts:
     when: always
     paths:
+      - VERSION.txt
       - reports/
     reports:
       junit: reports/spec/rspec.xml
-
 
 package_job:
   stage: package
