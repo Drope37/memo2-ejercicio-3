@@ -4,9 +4,10 @@ LABEL GIT_COMMIT=$GIT_COMMIT
 LABEL AUTHOR=NicoPaez
 RUN mkdir /jobvacancy
 WORKDIR /jobvacancy
-COPY . /jobvacancy
+COPY Gemfile* /jobvacancy
 RUN gem install bundler -v 2.2.6
 RUN bundler install
+COPY . /jobvacancy
 RUN useradd -m jobvacancy
 RUN chown -R jobvacancy:jobvacancy /jobvacancy
 USER jobvacancy
