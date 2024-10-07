@@ -21,10 +21,12 @@ job_build_and_test:
   script:
     - bundle install
     - RACK_ENV=test bundle exec rake build_server
+    - RACK_ENV=ci bundle exec rake version > VERSION.txt
   artifacts:
     when: always
     paths:
       - reports/
+      - VERSION.txt
     reports:
       junit: reports/spec/rspec.xml
 
@@ -34,7 +36,6 @@ job_package:
   before_script:
     - echo -n $CI_JOB_TOKEN | docker login -u gitlab-ci-token --password-stdin $CI_REGISTRY
   script:
-    - RACK_ENV=ci bundle exec rake version > VERSION.txt 
     - VERSION=$(cat VERSION.txt)
     - echo $VERSION
     - docker build -f Dockerfile.release --build-arg GIT_COMMIT=$CI_COMMIT_SHORT_SHA -t $REGISTRY_URL/$CI_PROJECT_NAME:$VERSION .
