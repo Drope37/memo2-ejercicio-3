@@ -38,9 +38,9 @@ job_package:
   script:
     - VERSION=$(cat VERSION.txt)
     - echo $VERSION
-    - docker build -f Dockerfile --build-arg GIT_COMMIT=$CI_COMMIT_SHORT_SHA -t $CI_REGISTRY_IMAGE/$CI_PROJECT_NAME:$VERSION .
-    - docker tag $CI_REGISTRY_IMAGE/$CI_PROJECT_NAME:$VERSION $CI_REGISTRY_IMAGE/$CI_PROJECT_NAME:latest
-    - docker push $CI_REGISTRY_IMAGE/$CI_PROJECT_NAME:$VERSION
-    - docker push $CI_REGISTRY_IMAGE/$CI_PROJECT_NAME:latest
+    - docker build -f Dockerfile --build-arg GIT_COMMIT=$CI_COMMIT_SHORT_SHA -t $CI_REGISTRY_IMAGE:$VERSION .
+    - docker tag $CI_REGISTRY_IMAGE:$VERSION $CI_REGISTRY_IMAGE:latest
+    - docker push $CI_REGISTRY_IMAGE:$VERSION
+    - docker push $CI_REGISTRY_IMAGE:latest
   only:
     - tags
