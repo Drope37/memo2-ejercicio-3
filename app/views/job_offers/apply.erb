@@ -10,6 +10,9 @@
   <%= f.label :applicant_name %>
  	<%= f.text_field :applicant_name %>
 
+  <%= f.label :applicant_surname %>
+ 	<%= f.text_field :applicant_surname %>
+
 	<hr/>
   <%= f.submit "Apply", :class => "btn btn-primary" %>
   <%= link_to 'Cancel', url_for(:job_offers, :latest), :class => "btn btn-secondary" %>
