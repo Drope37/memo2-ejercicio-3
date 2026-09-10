@@ -14,5 +14,5 @@ Feature: Job Application
   @wip
   Scenario: Apply with a valid info
     Given I access the offer form
-    When I applied as "Juan" "perez" with email: "applicant@test.com" and birth date: "20/04/1998"    
+    When I applied as "Juan" "Perez" with email: "applicant@test.com" and birth date: "20/04/1998"    
     Then I should receive a mail with offerer info
