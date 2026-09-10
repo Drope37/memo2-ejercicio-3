@@ -42,7 +42,7 @@
 
 JobVacancy::App.mailer :notification do
   email :contact_info_email do |job_application|
-    from 'Job Vacancy <no_reply@jobvacancy.com>'
+    from 'Job Vacancy <no_reply@job-vacancy-pareja-22.onrender.com>'
     to job_application.applicant_email
     subject 'Job Application: Contact information'
     locals job_offer: job_application.job_offer
