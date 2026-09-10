@@ -32,9 +32,9 @@ describe 'JobOffersController' do
       get '/'
     end
 
-    it 'should return Name' do
+    it 'should return applicant_name' do
       get "/job_offers/apply/#{current_job_offer.id}"
-      expect(last_response.body).to include('job_application_form[name]')
+      expect(last_response.body).to include('job_application_form[applicant_name]')
     end
   end
 end

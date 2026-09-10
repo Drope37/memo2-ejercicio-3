@@ -33,8 +33,8 @@ end
 
 When('I applied as {string} {string} with email: {string} and birth date: {string}') do |name, surname, email, date|
   fill_in('job_application_form[applicant_email]', with: email)
-  fill_in('job_application_form[name]', with: name)
-  fill_in('job_application_form[surname]', with: surname)
-  fill_in('job_application_form[birth_date]', with: date)
+  fill_in('job_application_form[applicant_name]', with: name)
+  fill_in('job_application_form[applicant_surname]', with: surname)
+  fill_in('job_application_form[applicant_birth_date]', with: date)
   click_button('Apply')
 end

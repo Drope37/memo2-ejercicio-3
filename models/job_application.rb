@@ -1,19 +1,19 @@
 class JobApplication
   include ActiveModel::Validations
 
-  attr_accessor :applicant_email, :job_offer, :name
+  attr_accessor :applicant_email, :job_offer, :applicant_name
 
-  validates :applicant_email, :job_offer, :name, presence: true
+  validates :applicant_email, :job_offer, :applicant_name, presence: true
 
-  def initialize(email, offer, name)
+  def initialize(email, offer, applicant_name)
     @applicant_email = email
     @job_offer = offer
-    @name = name
+    @applicant_name = applicant_name
     validate!
   end
 
-  def self.create_for(email, offer, name)
-    JobApplication.new(email, offer, name)
+  def self.create_for(email, offer, applicant_name)
+    JobApplication.new(email, offer, applicant_name)
   end
 
   def process
