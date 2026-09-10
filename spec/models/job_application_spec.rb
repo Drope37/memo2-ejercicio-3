@@ -30,6 +30,13 @@ describe JobApplication do
       expect(ja.applicant_email).to eq(email)
     end
 
+    it 'should set name' do
+      email = 'applicant@test.com'
+      name = 'Juan'
+      ja = described_class.create_for(email, job_offer, name)
+      expect(ja.name).to eq(name)
+    end
+
     it 'should set job_offer' do
       offer = job_offer
       ja = described_class.create_for('applicant@test.com', offer, 'Juan')

@@ -7,6 +7,12 @@ describe 'JobOffersController' do
     user
   end
 
+  let(:current_job_offer) do
+    jo = JobOffer.new(title: 'a title')
+    JobOfferRepository.new.save(jo)
+    jo
+  end
+
   let(:signed_in_session) { { 'rack.session' => { 'current_user' => current_user.id } } }
 
   describe 'get :new' do
