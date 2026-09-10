@@ -26,3 +26,15 @@ Then(/^I should receive a mail with offerer info$/) do
   content.include?(@job_offer.owner.email).should be true
   content.include?(@job_offer.owner.name).should be true
 end
+
+Given(/^I access the offer form$/) do
+  visit "/job_offers/apply/#{@job_offer.id}"
+end
+
+When('I applied as {string} {string} with email: {string} and birth date: {string}') do |name, surname, email, date|
+  fill_in('job_application_form[applicant_email]', with: email)
+  fill_in('job_application_form[name]', with: name)
+  fill_in('job_application_form[surname]', with: surname)
+  fill_in('job_application_form[birth_date]', with: date)
+  click_button('Apply')
+end

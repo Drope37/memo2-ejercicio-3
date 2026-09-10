@@ -10,3 +10,9 @@ Feature: Job Application
     Given I access the offers list page
     When I apply
     Then I should receive a mail with offerer info
+  
+  @wip
+  Scenario: Apply with a valid info
+    Given I access the offer form
+    When I applied as "Juan" "perez" with email: "applicant@test.com" and birth date: "20/04/1998"    
+    Then I should receive a mail with offerer info
