@@ -8,7 +8,7 @@ describe 'JobOffersController' do
   end
 
   let(:current_job_offer) do
-    jo = JobOffer.new(title: 'a title')
+    jo = JobOffer.new(title: 'a title', user_id: current_user.id)
     JobOfferRepository.new.save(jo)
     jo
   end
@@ -24,6 +24,17 @@ describe 'JobOffersController' do
     it 'should render job_offers/new' do
       expect_any_instance_of(JobVacancy::App).to receive(:render).with('job_offers/new')
       get '/job_offers/new', {}, signed_in_session
+    end
+  end
+
+  describe 'get :apply:id' do
+    before :each do
+      get '/'
+    end
+
+    it 'should return Name' do
+      get "/job_offers/apply/#{current_job_offer.id}"
+      expect(last_response.body).to include('job_application_form[name]')
     end
   end
 end
