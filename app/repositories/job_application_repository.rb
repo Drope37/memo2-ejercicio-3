@@ -3,7 +3,7 @@ class JobApplicationRepository < BaseRepository
   self.model_class = 'JobApplication'
 
   def exists_for?(job_offer:, email:)
-    dataset.where(job_offer_id: job_offer.id, applicant_email: email).any?
+    dataset.where(job_offer_id: job_offer.id, applicant_email: email.downcase).any?
   end
 
   protected
