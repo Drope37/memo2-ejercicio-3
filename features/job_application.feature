@@ -11,8 +11,12 @@ Feature: Job Application
     When I apply
     Then I should receive a mail with offerer info
   
-  @wip
   Scenario: Apply with a valid info
     Given I access the offer form
-    When I applied as "Juan" "Perez" with email: "applicant@test.com" and birth date: "20/04/1998"    
+    When I apply as "Juan" "Perez" with email: "applicant@test.com" and birth date: "20/04/1998"
     Then I should receive a mail with offerer info
+
+  Scenario: Apply without a name
+    Given I access the offer form
+    When I try to apply without a name
+    Then I should receive an application error message

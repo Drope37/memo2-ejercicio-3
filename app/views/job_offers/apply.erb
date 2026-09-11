@@ -9,6 +9,7 @@
 
   <%= f.label :applicant_name %>
  	<%= f.text_field :applicant_name %>
+  <%= errors_for(@errors, :applicant_name) %>
 
   <%= f.label :applicant_surname %>
  	<%= f.text_field :applicant_surname %>

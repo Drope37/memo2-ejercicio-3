@@ -1,3 +1,5 @@
+APPLICATION_ERROR_MESSAGE = 'Please review the errors'.freeze
+
 Given(/^only a "(.*?)" offer exists in the offers list$/) do |job_title|
   @job_offer = JobOffer.new(title: job_title, location: 'a nice job', description: 'a nice job')
   @job_offer.owner = UserRepository.new.first
@@ -10,9 +12,29 @@ Given(/^I access the offers list page$/) do
   visit '/job_offers'
 end
 
+Given(/^I access the offer form$/) do
+  visit "/job_offers/apply/#{@job_offer.id}"
+end
+
 When(/^I apply$/) do
   click_link 'Apply'
   fill_in('job_application_form[applicant_email]', with: 'applicant@test.com')
+  fill_in('job_application_form[applicant_name]', with: 'Juan')
+  fill_in('job_application_form[applicant_surname]', with: 'Perez')
+  fill_in('job_application_form[applicant_birth_date]', with: '20/04/1998')
+  click_button('Apply')
+end
+
+When('I apply as {string} {string} with email: {string} and birth date: {string}') do |name, surname, email, date|
+  fill_in('job_application_form[applicant_email]', with: email)
+  fill_in('job_application_form[applicant_name]', with: name)
+  fill_in('job_application_form[applicant_surname]', with: surname)
+  fill_in('job_application_form[applicant_birth_date]', with: date)
+  click_button('Apply')
+end
+
+When('I try to apply without a name') do
+  fill_in('job_application_form[applicant_name]', with: '')
   click_button('Apply')
 end
 
@@ -27,14 +49,6 @@ Then(/^I should receive a mail with offerer info$/) do
   content.include?(@job_offer.owner.name).should be true
 end
 
-Given(/^I access the offer form$/) do
-  visit "/job_offers/apply/#{@job_offer.id}"
-end
-
-When('I applied as {string} {string} with email: {string} and birth date: {string}') do |name, surname, email, date|
-  fill_in('job_application_form[applicant_email]', with: email)
-  fill_in('job_application_form[applicant_name]', with: name)
-  fill_in('job_application_form[applicant_surname]', with: surname)
-  fill_in('job_application_form[applicant_birth_date]', with: date)
-  click_button('Apply')
+Then(/^I should receive an application error message$/) do
+  page.should have_content(APPLICATION_ERROR_MESSAGE)
 end
