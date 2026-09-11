@@ -5,7 +5,7 @@ class JobApplication
 
   validates :applicant_email, :job_offer, :applicant_name, :applicant_surname, :applicant_birth_date, presence: true
 
-  def initialize(email, offer, applicant_name, applicant_surname, applicant_birth_date)
+  def initialize(email:, offer:, applicant_name:, applicant_surname:, applicant_birth_date:)
     @applicant_email = email
     @job_offer = offer
     @applicant_name = applicant_name
@@ -14,9 +14,9 @@ class JobApplication
     validate!
   end
 
-  def self.create_for(email, offer, applicant_name = 'Juan', applicant_surname = 'Perez',
-                      applicant_birth_date = '20/04/1998')
-    JobApplication.new(email, offer, applicant_name, applicant_surname, applicant_birth_date)
+  def self.create_for(email:, offer:, applicant_name:, applicant_surname:, applicant_birth_date:)
+    JobApplication.new(email:, offer:, applicant_name:,
+                       applicant_surname:, applicant_birth_date:)
   end
 
   def process

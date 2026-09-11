@@ -43,8 +43,9 @@ JobVacancy::App.controllers :job_offers do
     applicant_name = params[:job_application_form][:applicant_name]
     applicant_surname = params[:job_application_form][:applicant_surname]
     applicant_birth_date = params[:job_application_form][:applicant_birth_date]
-    @job_application = JobApplication.create_for(applicant_email, @job_offer, applicant_name, applicant_surname,
-                                                 applicant_birth_date)
+    @job_application = JobApplication.create_for(email: applicant_email, offer: @job_offer,
+                                                 applicant_name:, applicant_surname:,
+                                                 applicant_birth_date:)
     @job_application.process
     flash[:success] = 'Contact information sent.'
     redirect '/job_offers'
