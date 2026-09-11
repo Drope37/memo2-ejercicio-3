@@ -1,4 +1,5 @@
 APPLICATION_ERROR_MESSAGE = 'Please review the errors'.freeze
+DUPLICATED_APPLICATION_ERROR_MESSAGE = 'You cannot apply to the same job offer twice'.freeze
 
 Given(/^only a "(.*?)" offer exists in the offers list$/) do |job_title|
   @job_offer = JobOffer.new(title: job_title, location: 'a nice job', description: 'a nice job')
@@ -14,6 +15,9 @@ end
 
 Given(/^I access the offer form$/) do
   visit "/job_offers/apply/#{@job_offer.id}"
+end
+
+Given('{string} already applied to the job offer') do |email|
 end
 
 When(/^I apply$/) do
@@ -53,4 +57,8 @@ end
 
 Then(/^I should receive an application error message$/) do
   page.should have_content(APPLICATION_ERROR_MESSAGE)
+end
+
+Then('I should receive a duplicated application error message') do
+  page.should have_content(DUPLICATED_APPLICATION_ERROR_MESSAGE)
 end

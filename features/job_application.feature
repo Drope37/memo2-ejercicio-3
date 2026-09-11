@@ -20,3 +20,12 @@ Feature: Job Application
     Given I access the offer form
     When I try to apply without a name
     Then I should receive an application error message
+
+  Rule: Applicant cannot apply to the same job offer twice
+
+    @wip
+    Scenario: Apply to the same job offer
+      Given I access the offer form
+      And "applicant@test.com" already applied to the job offer
+      When I apply as "Juan" "Perez" with email: "applicant@test.com" and birth date: "20/04/1998"
+      Then I should receive a duplicated application error message
