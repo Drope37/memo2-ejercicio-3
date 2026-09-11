@@ -34,7 +34,9 @@ When('I apply as {string} {string} with email: {string} and birth date: {string}
 end
 
 When('I try to apply without a name') do
-  fill_in('job_application_form[applicant_name]', with: '')
+  fill_in('job_application_form[applicant_email]', with: 'applicant@test.com')
+  fill_in('job_application_form[applicant_surname]', with: 'Perez')
+  fill_in('job_application_form[applicant_birth_date]', with: '20/04/1998')
   click_button('Apply')
 end
 
