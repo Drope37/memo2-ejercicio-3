@@ -21,6 +21,18 @@ describe JobApplication do
         described_class.create_for('applicant@test.com', nil, 'Juan')
       end
     end
+
+    it 'should be invalid when applicant_surname is blank' do
+      check_validation(:applicant_surname, "Applicant surname can't be blank") do
+        described_class.create_for('applicant@test.com', job_offer, 'Juan', nil, '20/04/1998')
+      end
+    end
+
+    it 'should be invalid when applicant_birth_date is blank' do
+      check_validation(:applicant_birth_date, "Applicant birth date can't be blank") do
+        described_class.create_for('applicant@test.com', job_offer, 'Juan', 'Perez', nil)
+      end
+    end
   end
 
   describe 'create_for' do
@@ -35,6 +47,21 @@ describe JobApplication do
       name = 'Juan'
       ja = described_class.create_for(email, job_offer, name)
       expect(ja.applicant_name).to eq(name)
+    end
+
+    it 'should set birth date' do
+      offer = job_offer
+      birth_date = '20/05/1998'
+      ja = described_class.create_for('applicant@test.com', offer, 'Juan', 'Perez', birth_date)
+      expect(ja.applicant_birth_date).to eq(birth_date)
+    end
+
+    it 'should set applicant_surname' do
+      email = 'applicant@test.com'
+      name = 'Juan'
+      surname = 'Perez'
+      ja = described_class.create_for(email, job_offer, name, surname)
+      expect(ja.applicant_surname).to eq(surname)
     end
 
     it 'should set job_offer' do
