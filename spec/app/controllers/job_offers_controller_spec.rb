@@ -41,5 +41,10 @@ describe 'JobOffersController' do
       get "/job_offers/apply/#{current_job_offer.id}"
       expect(last_response.body).to include('job_application_form[applicant_surname]')
     end
+
+    it 'should return applicant_birth_date' do
+      get "/job_offers/apply/#{current_job_offer.id}"
+      expect(last_response.body).to include('job_application_form[applicant_birth_date]')
+    end
   end
 end
