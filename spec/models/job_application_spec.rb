@@ -38,6 +38,14 @@ describe JobApplication do
         described_class.create_for(**valid_attrs.merge(applicant_birth_date: nil))
       end
     end
+
+    it 'should be invalid when applicant_birth_date is in the future' do
+      future_date = (Date.today + 1).strftime('%d/%m/%Y')
+
+      check_validation(:applicant_birth_date, "Applicant birth date can't be in the future") do
+        described_class.create_for(**valid_attrs.merge(applicant_birth_date: future_date))
+      end
+    end
   end
 
   describe 'create_for' do
