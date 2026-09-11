@@ -1,6 +1,10 @@
 class JobApplicationRepository < BaseRepository
   self.table_name = :job_applications
-  self.model_class = 'Jobapplication'
+  self.model_class = 'JobApplication'
+
+  def exists_for?(job_offer:, email:)
+    dataset.where(job_offer_id: job_offer.id, applicant_email: email).any?
+  end
 
   protected
 
@@ -10,7 +14,7 @@ class JobApplicationRepository < BaseRepository
       applicant_surname: application.applicant_surname,
       applicant_email: application.applicant_email,
       applicant_birth_date: application.applicant_birth_date,
-      job_offer_id: application.job_offer_id
+      job_offer_id: application.job_offer.id
     }
   end
 end

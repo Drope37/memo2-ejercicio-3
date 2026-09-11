@@ -23,4 +23,16 @@ describe JobApplicationRepository do
       expect(application.id).not_to be nil
     end
   end
+
+  describe 'Existing offer' do
+    before(:each) do
+      application = JobApplication.create_for(email: 'joe@doe.com', offer: job_offer, applicant_name: 'Juan',
+                                              applicant_surname: 'Perez', applicant_birth_date: '2020/09/08')
+      repository.save(application)
+    end
+
+    it 'should be true when the email already applied to that offer' do
+      expect(repository.exists_for?(job_offer:, email: 'joe@doe.com')).to eq true
+    end
+  end
 end

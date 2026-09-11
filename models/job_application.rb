@@ -9,6 +9,7 @@ class JobApplication
   def initialize(email:, offer:, applicant_name:, applicant_surname:, applicant_birth_date:)
     @applicant_email = email
     @job_offer = offer
+    @job_offer_id = offer&.id
     @applicant_name = applicant_name
     @applicant_surname = applicant_surname
     @applicant_birth_date = applicant_birth_date
