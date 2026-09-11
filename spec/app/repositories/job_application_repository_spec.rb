@@ -15,6 +15,12 @@ describe JobApplicationRepository do
     offer
   end
 
+  let(:other_job_offer) do
+    offer = JobOffer.new(title: 'another title', user_id: owner.id)
+    JobOfferRepository.new.save(offer)
+    offer
+  end
+
   describe 'save' do
     it 'should persist a job application' do
       application = JobApplication.create_for(email: 'joe@doe.com', offer: job_offer, applicant_name: 'Juan',
@@ -37,6 +43,14 @@ describe JobApplicationRepository do
 
     it 'should be true regardless of email caising' do
       expect(repository.exists_for?(job_offer:, email: 'JOE@DOE.com')).to eq true
+    end
+
+    it 'should be false for a different offer with the same email' do
+      expect(repository.exists_for?(email: 'applicant@test.com', job_offer: other_job_offer)).to be false
+    end
+
+    it 'should be false when the email never applied' do
+      expect(repository.exists_for?(email: 'someone-else@test.com', job_offer:)).to be false
     end
   end
 end
