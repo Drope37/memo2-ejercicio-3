@@ -1,0 +1,19 @@
+class JobApplicationDoubleRepository
+  @storage = []
+
+  class << self
+    attr_accessor :storage
+  end
+
+  def save(application)
+    application.id ||= self.class.storage.length + 1
+    self.class.storage << application
+    true
+  end
+
+  def exists_for?(job_offer:, email:)
+    self.class.storage.any? do |application|
+      application.job_offer_id == job_offer.id && application.applicant_email.downcase == email.downcase
+    end
+  end
+end

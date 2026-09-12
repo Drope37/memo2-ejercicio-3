@@ -2,9 +2,13 @@ require 'spec_helper'
 require_relative '../../models/job_application_system'
 require_relative '../../app/repositories/doubles/job_offer_double_repository'
 require_relative '../../app/repositories/doubles/user_double_repository'
+require_relative '../../app/repositories/doubles/job_application_double_repository'
 
 describe JobApplicationSystem do
-  let(:job_application_system) { described_class.new(job_offer_repository: JobOfferDoubleRepository) }
+  let(:job_application_system) do
+    described_class.new(job_offer_repository: JobOfferDoubleRepository,
+                        job_application_repository: JobApplicationDoubleRepository)
+  end
 
   let(:owner) do
     user = User.new(name: 'Joe', email: 'joe@doe.com', crypted_password: 'secure_pwd')
