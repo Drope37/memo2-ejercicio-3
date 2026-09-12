@@ -5,6 +5,10 @@ class JobOfferDoubleRepository
     attr_accessor :storage
   end
 
+  def find(id)
+    self.class.storage.find { |job_offer| job_offer.id == id }
+  end
+
   def save(job_offer)
     job_offer.id = self.class.storage.length + 1
     self.class.storage << job_offer

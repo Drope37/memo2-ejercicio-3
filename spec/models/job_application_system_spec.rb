@@ -6,8 +6,8 @@ require_relative '../../app/repositories/doubles/job_application_double_reposito
 
 describe JobApplicationSystem do
   let(:job_application_system) do
-    described_class.new(job_offer_repository: JobOfferDoubleRepository,
-                        job_application_repository: JobApplicationDoubleRepository)
+    described_class.new(job_offer_repository: JobOfferDoubleRepository.new,
+                        job_application_repository: JobApplicationDoubleRepository.new)
   end
 
   let(:owner) do
@@ -31,10 +31,12 @@ describe JobApplicationSystem do
 
   describe 'valid?' do
     it 'I can apply to a job' do
+      allow_any_instance_of(JobApplication).to receive(:process)
+
       job_application_system.apply_to_offer(email: 'juan@perez.com', offer: job_offer,
                                             applicant_name: 'juan', applicant_surname: 'perez',
                                             applicant_birth_date: '21/10/1998')
-      expect(job_application_system.email_has_applied_to?(email: 'juan@perez.com', offer: job_offer)).to eq nil
+      expect(job_application_system.email_has_applied_to?(email: 'juan@perez.com', offer: job_offer)).to eq true
     end
   end
 end
