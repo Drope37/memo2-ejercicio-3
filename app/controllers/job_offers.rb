@@ -53,6 +53,7 @@ JobVacancy::App.controllers :job_offers do
       @job_application = JobApplication.create_for(email: applicant_email, offer: @job_offer,
                                                    applicant_name:, applicant_surname:,
                                                    applicant_birth_date:)
+      @job_application_repository.save(@job_application)
       @job_application.process
       flash[:success] = 'Contact information sent.'
       redirect '/job_offers'
