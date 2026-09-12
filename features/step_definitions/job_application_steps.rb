@@ -18,6 +18,9 @@ Given(/^I access the offer form$/) do
 end
 
 Given('{string} already applied to the job offer') do |email|
+  @job_application = JobApplication.create_for(email:, offer: @job_offer, applicant_name: 'Juan',
+                                               applicant_surname: 'Perez', applicant_birth_date: '20/04/1998')
+  JobApplicationRepository.new.save @job_application
 end
 
 When(/^I apply$/) do

@@ -23,7 +23,6 @@ Feature: Job Application
 
   Rule: Applicant cannot apply to the same job offer twice
 
-    @wip
     Scenario: Apply to the same job offer
       Given I access the offer form
       And "applicant@test.com" already applied to the job offer
