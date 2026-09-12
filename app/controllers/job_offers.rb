@@ -40,16 +40,10 @@ JobVacancy::App.controllers :job_offers do
   post :apply, with: :offer_id do
     @job_offer = JobOfferRepository.new.find(params[:offer_id])
     @job_application_repository = JobApplicationRepository.new
-    applicant_email = params[:job_application_form][:applicant_email]
     if @job_application_repository.exists_for?(email: applicant_email, job_offer: @job_offer)
-      @job_offer = JobOfferForm.from(JobOfferRepository.new.find(params[:offer_id]))
-      @job_application = JobApplicationForm.new
       flash.now[:error] = 'You cannot apply to the same job offer twice'
-      render 'job_offers/apply'
+      render_apply_form(params[:offer_id])
     else
-      applicant_name = params[:job_application_form][:applicant_name]
-      applicant_surname = params[:job_application_form][:applicant_surname]
-      applicant_birth_date = params[:job_application_form][:applicant_birth_date]
       @job_application = JobApplication.create_for(email: applicant_email, offer: @job_offer,
                                                    applicant_name:, applicant_surname:,
                                                    applicant_birth_date:)
@@ -59,11 +53,9 @@ JobVacancy::App.controllers :job_offers do
       redirect '/job_offers'
     end
   rescue ActiveModel::ValidationError => e
-    @job_offer = JobOfferForm.from(JobOfferRepository.new.find(params[:offer_id]))
-    @job_application = JobApplicationForm.new
     @errors = e.model.errors
     flash.now[:error] = 'Please review the errors'
-    render 'job_offers/apply'
+    render_apply_form(params[:offer_id])
   end
 
   post :create do
