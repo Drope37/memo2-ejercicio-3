@@ -28,3 +28,12 @@ Feature: Job Application
       And "applicant@test.com" already applied to the job offer
       When I apply as "Juan" "Perez" with email: "applicant@test.com" and birth date: "20/04/1998"
       Then I should receive a duplicated application error message
+
+
+  Rule: A minor Applicant cannot apply to the offer
+    @wip
+    Scenario: Trying to apply being a minor
+      Given I access the offer form
+      And today is "13/11/2026"
+      When I apply as "Juan" "Perez" with email: "applicant@test.com" and birth date: "20/04/2019"
+      Then I should receive an Age restriction error message
