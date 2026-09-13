@@ -29,4 +29,14 @@ describe ClockRepository, :integration do
 
     expect(repo.current_date).to eq(Date.today)
   end
+
+  it 'If the table ends up empty, set reseed the row with the specified date' do
+    repo = described_class.new
+    repo.delete_all
+    new_date = Date.new(2020, 5, 2)
+
+    repo.set(new_date)
+
+    expect(repo.current_date).to eq(new_date)
+  end
 end

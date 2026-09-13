@@ -16,6 +16,8 @@ class ClockRepository < BaseRepository
   end
 
   def set(date)
+    return reseed(date) if dataset.empty?
+
     dataset.update(current_date: date)
   end
 
