@@ -44,13 +44,9 @@ class JobApplication
     birth_date = Date.strptime(applicant_birth_date, '%d/%m/%Y')
     return if birth_date > application_date
 
-    add_age_error unless age(birth_date, application_date) >= 18
+    raise AgeRestrictionApplicationError if age(birth_date, application_date) < 18
   rescue ArgumentError
     errors.add(:applicant_birth_date, 'must be a valid date')
-  end
-
-  def add_age_error
-    errors.add(:applicant_birth_date, AgeRestrictionApplicationError.new.message)
   end
 
   def age(birth_date, application_date)

@@ -87,11 +87,10 @@ describe JobApplication do
   end
 
   describe 'a_minor?' do
-    it do
-      check_validation(:applicant_birth_date,
-                       'Applicant birth date You need to be at least 18 years old to apply for a job') do
+    it 'raises AgeRestrictionApplicationError' do
+      expect do
         described_class.create_for(**valid_attrs.merge(applicant: applicant_with(birth_date: '20/12/2025')))
-      end
+      end.to raise_error(AgeRestrictionApplicationError)
     end
   end
 end

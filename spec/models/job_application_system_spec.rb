@@ -3,11 +3,15 @@ require_relative '../../models/job_application_system'
 require_relative '../../app/repositories/doubles/job_offer_double_repository'
 require_relative '../../app/repositories/doubles/user_double_repository'
 require_relative '../../app/repositories/doubles/job_application_double_repository'
+require_relative '../../app/repositories/doubles/clock_double_repository'
 
 describe JobApplicationSystem do
+  let(:clock_repository) { ClockDoubleRepository.new }
+
   let(:job_application_system) do
     described_class.new(job_offer_repository: JobOfferDoubleRepository.new,
-                        job_application_repository: JobApplicationDoubleRepository.new)
+                        job_application_repository: JobApplicationDoubleRepository.new,
+                        clock_repository:)
   end
 
   let(:owner) do
@@ -23,7 +27,7 @@ describe JobApplicationSystem do
     offer
   end
 
-  let(:other_job_offer) do
+  def other_job_offer
     offer = JobOffer.new(title: 'another title', user_id: owner.id)
     JobOfferDoubleRepository.new.save(offer)
     offer
@@ -72,8 +76,9 @@ describe JobApplicationSystem do
       end.not_to raise_error
     end
 
-    xit 'should raise an error when a minor applies to a job' do
+    it 'should raise an error when a minor applies to a job' do
       applicant_params[:applicant_birth_date] = '10/10/2025'
+      clock_repository.set(Date.new(2026, 11, 13))
       expect do
         job_application_system.apply_to_offer(**applicant_params)
       end.to raise_error(AgeRestrictionApplicationError)

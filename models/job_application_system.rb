@@ -1,9 +1,10 @@
 require_relative '../errors/errors'
 
 class JobApplicationSystem
-  def initialize(job_offer_repository:, job_application_repository:)
+  def initialize(job_offer_repository:, job_application_repository:, clock_repository:)
     @job_offer_repository = job_offer_repository
     @job_application_repository = job_application_repository
+    @clock_repository = clock_repository
   end
 
   def apply_to_offer(email:, offer_id:, applicant_name:, applicant_surname:, applicant_birth_date:)
@@ -13,7 +14,7 @@ class JobApplicationSystem
     applicant = Applicant.new(email:, name: applicant_name, surname: applicant_surname,
                               birth_date: applicant_birth_date)
     @job_application = JobApplication.create_for(applicant:, offer: @job_offer,
-                                                 application_date: Date.new(2027, 10, 20))
+                                                 application_date: @clock_repository.current_date)
     @job_application_repository.save(@job_application)
     @job_application.process
   end
