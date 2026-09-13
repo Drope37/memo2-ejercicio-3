@@ -1,6 +1,3 @@
-APPLICATION_ERROR_MESSAGE = 'Please review the errors'.freeze
-DUPLICATED_APPLICATION_ERROR_MESSAGE = 'You cannot apply to the same job offer twice'.freeze
-
 Given(/^only a "(.*?)" offer exists in the offers list$/) do |job_title|
   @job_offer = JobOffer.new(title: job_title, location: 'a nice job', description: 'a nice job')
   @job_offer.owner = UserRepository.new.first
@@ -59,9 +56,9 @@ Then(/^I should receive a mail with offerer info$/) do
 end
 
 Then(/^I should receive an application error message$/) do
-  page.should have_content(APPLICATION_ERROR_MESSAGE)
+  page.should have_content(ApplicationError.new.message)
 end
 
 Then('I should receive a duplicated application error message') do
-  page.should have_content(DUPLICATED_APPLICATION_ERROR_MESSAGE)
+  page.should have_content(DuplicatedApplicationError.new.message)
 end

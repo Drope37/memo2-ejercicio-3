@@ -30,13 +30,25 @@ describe JobApplicationSystem do
   end
 
   describe 'valid?' do
-    it 'I can apply to a job' do
+    before(:each) do
       allow_any_instance_of(JobApplication).to receive(:process)
+    end
 
-      job_application_system.apply_to_offer(email: 'juan@perez.com', offer: job_offer,
-                                            applicant_name: 'juan', applicant_surname: 'perez',
-                                            applicant_birth_date: '21/10/1998')
+    let(:applicant_params) do
+      { email: 'juan@perez.com', offer: job_offer, applicant_name: 'juan', applicant_surname: 'perez',
+        applicant_birth_date: '21/10/1998' }
+    end
+
+    it 'I can apply to a job' do
+      job_application_system.apply_to_offer(**applicant_params)
       expect(job_application_system.email_has_applied_to?(email: 'juan@perez.com', offer: job_offer)).to eq true
+    end
+
+    it 'raises/rejects when the email already applied to that offer' do
+      job_application_system.apply_to_offer(**applicant_params)
+      expect do
+        job_application_system.apply_to_offer(**applicant_params)
+      end.to raise_error(DuplicatedApplicationError)
     end
   end
 end
