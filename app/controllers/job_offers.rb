@@ -40,12 +40,13 @@ JobVacancy::App.controllers :job_offers do
 
   post :apply, with: :offer_id do
     @job_application_system = JobApplicationSystem.new(job_offer_repository: JobOfferRepository.new,
-                                                       job_application_repository: JobApplicationRepository.new)
+                                                       job_application_repository: JobApplicationRepository.new,
+                                                       clock_repository: ClockRepository.new)
     @job_application_system.apply_to_offer(email: applicant_email, offer_id: params[:offer_id], applicant_name:,
                                            applicant_surname:, applicant_birth_date:)
     flash[:success] = 'Contact information sent.'
     redirect '/job_offers'
-  rescue DuplicatedApplicationError => e
+  rescue DuplicatedApplicationError, AgeRestrictionApplicationError => e
     flash.now[:error] = e.message
     render_apply_form(params[:offer_id])
   rescue ActiveModel::ValidationError => e
