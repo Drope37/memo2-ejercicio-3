@@ -50,5 +50,26 @@ describe JobApplicationSystem do
         job_application_system.apply_to_offer(**applicant_params)
       end.to raise_error(DuplicatedApplicationError)
     end
+
+    it 'does not persist an invalid application' do
+      expect do
+        job_application_system.apply_to_offer(email: 'juan@perez.com', offer_id: job_offer.id, applicant_name: '',
+                                              applicant_surname: 'perez', applicant_birth_date: '21/10/1998')
+      end.to raise_error(ActiveModel::ValidationError)
+
+      expect(job_application_system.email_has_applied_to?(email: 'juan@perez.com', offer: job_offer)).to eq false
+    end
+
+    it 'returns false when the email never applied' do
+      expect(job_application_system.email_has_applied_to?(email: 'nunca@aplico.com', offer: job_offer)).to eq false
+    end
+
+    it 'allows applying to a different offer with the same email' do
+      job_application_system.apply_to_offer(**applicant_params)
+      applicant_params[:offer_id] = other_job_offer.id
+      expect do
+        job_application_system.apply_to_offer(**applicant_params)
+      end.not_to raise_error
+    end
   end
 end
