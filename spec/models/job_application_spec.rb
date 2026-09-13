@@ -3,7 +3,7 @@ require 'spec_helper'
 describe JobApplication do
   let(:job_offer) { JobOffer.new(title: 'a title') }
   let(:valid_attrs) do
-    { applicant: applicant_with, offer: job_offer, application_date: '13/09/2026' }
+    { applicant: applicant_with, offer: job_offer, application_date: Date.new(2026, 9, 13) }
   end
 
   def applicant_with(overrides = {})
@@ -43,7 +43,7 @@ describe JobApplication do
     end
 
     it 'should be invalid when applicant_birth_date is in the future' do
-      future_date = (Date.today + 1).strftime('%d/%m/%Y')
+      future_date = (valid_attrs[:application_date] + 1).strftime('%d/%m/%Y')
 
       check_validation(:applicant_birth_date, "Applicant birth date can't be in the future") do
         described_class.create_for(**valid_attrs.merge(applicant: applicant_with(birth_date: future_date)))

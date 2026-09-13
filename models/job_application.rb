@@ -33,8 +33,7 @@ class JobApplication
     return if applicant_birth_date.blank?
 
     parsed_date = Date.strptime(applicant_birth_date, '%d/%m/%Y')
-    parsed_application_date = Date.strptime(application_date, '%d/%m/%Y')
-    errors.add(:applicant_birth_date, "can't be in the future") if parsed_date > parsed_application_date
+    errors.add(:applicant_birth_date, "can't be in the future") if parsed_date > application_date
   rescue ArgumentError
     errors.add(:applicant_birth_date, 'must be a valid date')
   end
@@ -43,10 +42,9 @@ class JobApplication
     return if applicant_birth_date.blank?
 
     birth_date = Date.strptime(applicant_birth_date, '%d/%m/%Y')
-    applied_at = Date.strptime(application_date, '%d/%m/%Y')
-    return if birth_date > applied_at
+    return if birth_date > application_date
 
-    add_age_error unless age(birth_date, applied_at) >= 18
+    add_age_error unless age(birth_date, application_date) >= 18
   rescue ArgumentError
     errors.add(:applicant_birth_date, 'must be a valid date')
   end

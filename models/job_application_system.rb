@@ -12,7 +12,8 @@ class JobApplicationSystem
 
     applicant = Applicant.new(email:, name: applicant_name, surname: applicant_surname,
                               birth_date: applicant_birth_date)
-    @job_application = JobApplication.create_for(applicant:, offer: @job_offer, application_date: '20/10/2027')
+    @job_application = JobApplication.create_for(applicant:, offer: @job_offer,
+                                                 application_date: Date.new(2027, 10, 20))
     @job_application_repository.save(@job_application)
     @job_application.process
   end

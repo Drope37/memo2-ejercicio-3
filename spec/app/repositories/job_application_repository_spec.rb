@@ -23,7 +23,7 @@ describe JobApplicationRepository do
 
   let(:valid_attrs) do
     { applicant: Applicant.new(email: 'joe@doe.com', name: 'Juan', surname: 'Perez', birth_date: '20/04/1998'),
-      offer: job_offer, application_date: '13/09/2026' }
+      offer: job_offer, application_date: Date.new(2026, 9, 13) }
   end
 
   describe 'save' do

@@ -16,7 +16,8 @@ end
 
 Given('{string} already applied to the job offer') do |email|
   applicant = Applicant.new(email:, name: 'Juan', surname: 'Perez', birth_date: '20/04/1998')
-  @job_application = JobApplication.create_for(applicant:, offer: @job_offer, application_date: '13/09/2026')
+  @job_application = JobApplication.create_for(applicant:, offer: @job_offer,
+                                               application_date: Date.new(2026, 9, 13))
   JobApplicationRepository.new.save @job_application
 end
 
