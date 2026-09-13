@@ -35,7 +35,7 @@ describe JobApplicationSystem do
     end
 
     let(:applicant_params) do
-      { email: 'juan@perez.com', offer: job_offer, applicant_name: 'juan', applicant_surname: 'perez',
+      { email: 'juan@perez.com', offer_id: job_offer.id, applicant_name: 'juan', applicant_surname: 'perez',
         applicant_birth_date: '21/10/1998' }
     end
 

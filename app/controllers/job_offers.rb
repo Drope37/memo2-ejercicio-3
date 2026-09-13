@@ -1,3 +1,4 @@
+require_relative '../../errors/errors'
 JobVacancy::App.controllers :job_offers do
   get :my do
     @offers = JobOfferRepository.new.find_by_owner(current_user)
@@ -38,20 +39,15 @@ JobVacancy::App.controllers :job_offers do
   end
 
   post :apply, with: :offer_id do
-    @job_offer = JobOfferRepository.new.find(params[:offer_id])
-    @job_application_repository = JobApplicationRepository.new
-    if @job_application_repository.exists_for?(email: applicant_email, job_offer: @job_offer)
-      flash.now[:error] = 'You cannot apply to the same job offer twice'
-      render_apply_form(params[:offer_id])
-    else
-      @job_application = JobApplication.create_for(email: applicant_email, offer: @job_offer,
-                                                   applicant_name:, applicant_surname:,
-                                                   applicant_birth_date:)
-      @job_application_repository.save(@job_application)
-      @job_application.process
-      flash[:success] = 'Contact information sent.'
-      redirect '/job_offers'
-    end
+    @job_application_system = JobApplicationSystem.new(job_offer_repository: JobOfferRepository.new,
+                                                       job_application_repository: JobApplicationRepository.new)
+    @job_application_system.apply_to_offer(email: applicant_email, offer_id: params[:offer_id], applicant_name:,
+                                           applicant_surname:, applicant_birth_date:)
+    flash[:success] = 'Contact information sent.'
+    redirect '/job_offers'
+  rescue DuplicatedApplicationError => e
+    flash.now[:error] = e.message
+    render_apply_form(params[:offer_id])
   rescue ActiveModel::ValidationError => e
     @errors = e.model.errors
     flash.now[:error] = 'Please review the errors'

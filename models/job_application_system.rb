@@ -6,9 +6,8 @@ class JobApplicationSystem
     @job_application_repository = job_application_repository
   end
 
-  def apply_to_offer(email:, offer:, applicant_name:, applicant_surname:, applicant_birth_date:)
-    @job_offer = @job_offer_repository.find(offer.id)
-
+  def apply_to_offer(email:, offer_id:, applicant_name:, applicant_surname:, applicant_birth_date:)
+    @job_offer = @job_offer_repository.find(offer_id)
     raise DuplicatedApplicationError if @job_application_repository.exists_for?(job_offer: @job_offer, email:)
 
     @job_application = JobApplication.create_for(email:, offer: @job_offer,
