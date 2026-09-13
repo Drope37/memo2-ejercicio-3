@@ -13,4 +13,20 @@ describe ClockRepository, :integration do
     repo.set(new_date)
     expect(repo.current_date).to eq(new_date)
   end
+
+  it 'A new instance gets the date set by another instance' do
+    repo_a = described_class.new
+    repo_a.set(Date.new(2020, 5, 2))
+
+    repo_b = described_class.new
+
+    expect(repo_b.current_date).to eq(Date.new(2020, 5, 2))
+  end
+
+  it 'If the table ended up empty, current_date reseed it instead of crashing' do
+    repo = described_class.new
+    repo.delete_all
+
+    expect(repo.current_date).to eq(Date.today)
+  end
 end

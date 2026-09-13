@@ -10,10 +10,23 @@ class ClockRepository < BaseRepository
 
   def current_date
     row = dataset.first
+    return reseed(Date.today) if row.nil?
+
     row[:current_date]
   end
 
   def set(date)
     dataset.update(current_date: date)
+  end
+
+  def delete_all
+    dataset.delete
+  end
+
+  private
+
+  def reseed(date)
+    dataset.insert(current_date: date)
+    date
   end
 end
