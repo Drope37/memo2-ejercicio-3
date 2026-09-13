@@ -71,5 +71,12 @@ describe JobApplicationSystem do
         job_application_system.apply_to_offer(**applicant_params)
       end.not_to raise_error
     end
+
+    xit 'should raise an error when a minor applies to a job' do
+      applicant_params[:applicant_birth_date] = '10/10/2025'
+      expect do
+        job_application_system.apply_to_offer(**applicant_params)
+      end.to raise_error(AgeRestrictionApplicationError)
+    end
   end
 end

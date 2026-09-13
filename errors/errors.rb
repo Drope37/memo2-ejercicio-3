@@ -13,3 +13,11 @@ class DuplicatedApplicationError < StandardError
     super
   end
 end
+
+class AgeRestrictionApplicationError < StandardError
+  DEFAULT_MESSAGE = 'You need to be at least 18 years old to apply for a job'.freeze
+
+  def initialize(msg = DEFAULT_MESSAGE)
+    super
+  end
+end

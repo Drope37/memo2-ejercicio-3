@@ -21,10 +21,14 @@ describe JobApplicationRepository do
     offer
   end
 
+  let(:valid_attrs) do
+    { applicant: Applicant.new(email: 'joe@doe.com', name: 'Juan', surname: 'Perez', birth_date: '20/04/1998'),
+      offer: job_offer, application_date: '13/09/2026' }
+  end
+
   describe 'save' do
     it 'should persist a job application' do
-      application = JobApplication.create_for(email: 'joe@doe.com', offer: job_offer, applicant_name: 'Juan',
-                                              applicant_surname: 'Perez', applicant_birth_date: '20/04/1998')
+      application = JobApplication.create_for(**valid_attrs)
       repository.save(application)
       expect(application.id).not_to be nil
     end
@@ -32,8 +36,7 @@ describe JobApplicationRepository do
 
   describe 'Existing offer' do
     before(:each) do
-      application = JobApplication.create_for(email: 'joe@doe.com', offer: job_offer, applicant_name: 'Juan',
-                                              applicant_surname: 'Perez', applicant_birth_date: '20/04/1998')
+      application = JobApplication.create_for(**valid_attrs)
       repository.save(application)
     end
 
