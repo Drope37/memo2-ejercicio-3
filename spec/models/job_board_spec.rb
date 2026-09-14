@@ -5,7 +5,7 @@ require_relative '../doubles/user_double_repository'
 require_relative '../doubles/job_application_double_repository'
 require_relative '../doubles/clock_double_repository'
 
-describe JobBoardSystem do
+describe JobBoard do
   let(:clock_repository) { ClockDoubleRepository.new }
 
   let(:job_board) do
@@ -58,7 +58,7 @@ describe JobBoardSystem do
     it 'does not persist an invalid application' do
       expect do
         job_board.apply_to_offer(email: 'juan@perez.com', offer_id: job_offer.id, applicant_name: '',
-                                              applicant_surname: 'perez', applicant_birth_date: '21/10/1998')
+                                 applicant_surname: 'perez', applicant_birth_date: '21/10/1998')
       end.to raise_error(ActiveModel::ValidationError)
 
       expect(job_board.email_has_applied_to?(email: 'juan@perez.com', offer: job_offer)).to eq false

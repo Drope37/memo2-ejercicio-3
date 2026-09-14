@@ -1,6 +1,6 @@
 require_relative '../errors/errors'
 
-class JobBoardSystem
+class JobBoard
   def initialize(job_offer_repository:, job_application_repository:, clock_repository:)
     @job_offer_repository = job_offer_repository
     @job_application_repository = job_application_repository
