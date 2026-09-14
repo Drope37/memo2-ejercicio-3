@@ -39,10 +39,10 @@ JobVacancy::App.controllers :job_offers do
   end
 
   post :apply, with: :offer_id do
-    @job_application_system = JobApplicationSystem.new(job_offer_repository: JobOfferRepository.new,
+    @job_board = JobBoard.new(job_offer_repository: JobOfferRepository.new,
                                                        job_application_repository: JobApplicationRepository.new,
                                                        clock_repository: ClockRepository.new)
-    @job_application_system.apply_to_offer(email: applicant_email, offer_id: params[:offer_id], applicant_name:,
+    @job_board.apply_to_offer(email: applicant_email, offer_id: params[:offer_id], applicant_name:,
                                            applicant_surname:, applicant_birth_date:)
     flash[:success] = 'Contact information sent.'
     redirect '/job_offers'
