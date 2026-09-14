@@ -1,9 +1,9 @@
 require 'spec_helper'
 require_relative '../../models/job_application_system'
-require_relative '../../app/repositories/doubles/job_offer_double_repository'
-require_relative '../../app/repositories/doubles/user_double_repository'
-require_relative '../../app/repositories/doubles/job_application_double_repository'
-require_relative '../../app/repositories/doubles/clock_double_repository'
+require_relative '../doubles/job_offer_double_repository'
+require_relative '../doubles/user_double_repository'
+require_relative '../doubles/job_application_double_repository'
+require_relative '../doubles/clock_double_repository'
 
 describe JobApplicationSystem do
   let(:clock_repository) { ClockDoubleRepository.new }
