@@ -13,7 +13,7 @@ class JobApplicationRepository < BaseRepository
       applicant_name: application.applicant_name,
       applicant_surname: application.applicant_surname,
       applicant_email: application.applicant_email.downcase,
-      applicant_birth_date: Date.strptime(application.applicant_birth_date, '%d/%m/%Y'),
+      applicant_birth_date: application.parsed_birth_date,
       job_offer_id: application.job_offer.id
     }
   end

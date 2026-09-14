@@ -40,7 +40,7 @@ describe JobBoard do
 
     let(:applicant_params) do
       { email: 'juan@perez.com', offer_id: job_offer.id, applicant_name: 'juan', applicant_surname: 'perez',
-        applicant_birth_date: '21/10/1998' }
+        applicant_birth_date: '1998-10-21' }
     end
 
     it 'I can apply to a job' do
@@ -58,7 +58,7 @@ describe JobBoard do
     it 'does not persist an invalid application' do
       expect do
         job_board.apply_to_offer(email: 'juan@perez.com', offer_id: job_offer.id, applicant_name: '',
-                                 applicant_surname: 'perez', applicant_birth_date: '21/10/1998')
+                                 applicant_surname: 'perez', applicant_birth_date: '1998-10-21')
       end.to raise_error(ActiveModel::ValidationError)
 
       expect(job_board.email_has_applied_to?(email: 'juan@perez.com', offer: job_offer)).to eq false
@@ -77,7 +77,7 @@ describe JobBoard do
     end
 
     it 'should raise an error when a minor applies to a job' do
-      applicant_params[:applicant_birth_date] = '10/10/2025'
+      applicant_params[:applicant_birth_date] = '2025-10-10'
       clock_repository.set(Date.new(2026, 11, 13))
       expect do
         job_board.apply_to_offer(**applicant_params)

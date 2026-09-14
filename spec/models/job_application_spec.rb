@@ -7,7 +7,7 @@ describe JobApplication do
   end
 
   def applicant_with(overrides = {})
-    defaults = { email: 'applicant@test.com', name: 'Juan', surname: 'Perez', birth_date: '20/04/1998' }
+    defaults = { email: 'applicant@test.com', name: 'Juan', surname: 'Perez', birth_date: '1998-04-20' }
     Applicant.new(**defaults.merge(overrides))
   end
 
@@ -43,7 +43,7 @@ describe JobApplication do
     end
 
     it 'should be invalid when applicant_birth_date is in the future' do
-      future_date = (valid_attrs[:application_date] + 1).strftime('%d/%m/%Y')
+      future_date = (valid_attrs[:application_date] + 1).strftime('%Y-%m-%d')
 
       check_validation(:applicant_birth_date, "Applicant birth date can't be in the future") do
         described_class.create_for(**valid_attrs.merge(applicant: applicant_with(birth_date: future_date)))
@@ -89,7 +89,7 @@ describe JobApplication do
   describe 'a_minor?' do
     it 'raises AgeRestrictionApplicationError' do
       expect do
-        described_class.create_for(**valid_attrs.merge(applicant: applicant_with(birth_date: '20/12/2025')))
+        described_class.create_for(**valid_attrs.merge(applicant: applicant_with(birth_date: '2025-12-20')))
       end.to raise_error(AgeRestrictionApplicationError)
     end
   end

@@ -13,7 +13,7 @@ Feature: Job Application
   
   Scenario: Apply with a valid info
     Given I access the offer form
-    When I apply as "Juan" "Perez" with email: "applicant@test.com" and birth date: "20/04/1998"
+    When I apply as "Juan" "Perez" with email: "applicant@test.com" and birth date: "1998-04-20"
     Then I should receive a mail with offerer info
 
   Scenario: Apply without a name
@@ -26,7 +26,7 @@ Feature: Job Application
     Scenario: Apply to the same job offer
       Given I access the offer form
       And "applicant@test.com" already applied to the job offer
-      When I apply as "Juan" "Perez" with email: "applicant@test.com" and birth date: "20/04/1998"
+      When I apply as "Juan" "Perez" with email: "applicant@test.com" and birth date: "1998-04-20"
       Then I should receive a duplicated application error message
 
 
@@ -34,6 +34,6 @@ Feature: Job Application
     @wip
     Scenario: Trying to apply being a minor
       Given I access the offer form
-      And today is "13/11/2026"
-      When I apply as "Juan" "Perez" with email: "applicant@test.com" and birth date: "20/04/2019"
+      And today is "2026-11-13"
+      When I apply as "Juan" "Perez" with email: "applicant@test.com" and birth date: "2019-04-20"
       Then I should receive an Age restriction error message

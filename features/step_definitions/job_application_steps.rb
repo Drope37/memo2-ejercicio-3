@@ -15,7 +15,7 @@ Given(/^I access the offer form$/) do
 end
 
 Given('{string} already applied to the job offer') do |email|
-  applicant = Applicant.new(email:, name: 'Juan', surname: 'Perez', birth_date: '20/04/1998')
+  applicant = Applicant.new(email:, name: 'Juan', surname: 'Perez', birth_date: '1998-04-20')
   @job_application = JobApplication.create_for(applicant:, offer: @job_offer,
                                                application_date: Date.new(2026, 9, 13))
   JobApplicationRepository.new.save @job_application
@@ -26,7 +26,7 @@ When(/^I apply$/) do
   fill_in('job_application_form[applicant_email]', with: 'applicant@test.com')
   fill_in('job_application_form[applicant_name]', with: 'Juan')
   fill_in('job_application_form[applicant_surname]', with: 'Perez')
-  fill_in('job_application_form[applicant_birth_date]', with: '20/04/1998')
+  fill_in('job_application_form[applicant_birth_date]', with: '1998-04-20')
   click_button('Apply')
 end
 
@@ -41,7 +41,7 @@ end
 When('I try to apply without a name') do
   fill_in('job_application_form[applicant_email]', with: 'applicant@test.com')
   fill_in('job_application_form[applicant_surname]', with: 'Perez')
-  fill_in('job_application_form[applicant_birth_date]', with: '20/04/1998')
+  fill_in('job_application_form[applicant_birth_date]', with: '1998-04-20')
   click_button('Apply')
 end
 
