@@ -9,7 +9,11 @@ class JobBoard
 
   def apply_to_offer(email:, offer_id:, applicant_name:, applicant_surname:, applicant_birth_date:)
     @job_offer = @job_offer_repository.find(offer_id)
-    raise DuplicatedApplicationError if @job_application_repository.exists_for?(job_offer: @job_offer, email:)
+    applicant = Applicant.new(email:, name: applicant_name, surname: applicant_surname,
+                              birth_date: applicant_birth_date)
+    if @job_application_repository.exists_for?(job_offer: @job_offer, email: applicant.email)
+      raise DuplicatedApplicationError
+    end
 
     applicant = Applicant.new(email:, name: applicant_name, surname: applicant_surname,
                               birth_date: applicant_birth_date)

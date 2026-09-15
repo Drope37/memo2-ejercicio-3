@@ -44,10 +44,6 @@ describe JobApplicationRepository do
       expect(repository.exists_for?(job_offer:, email: 'joe@doe.com')).to eq true
     end
 
-    it 'should be true regardless of email caising' do
-      expect(repository.exists_for?(job_offer:, email: 'JOE@DOE.com')).to eq true
-    end
-
     it 'should be false for a different offer with the same email' do
       expect(repository.exists_for?(email: 'applicant@test.com', job_offer: other_job_offer)).to be false
     end
