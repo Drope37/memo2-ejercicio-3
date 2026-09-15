@@ -13,8 +13,14 @@ describe JobApplication do
 
   describe 'valid?' do
     it 'should be invalid when email is blank' do
-      check_validation(:applicant_email, "Applicant email can't be blank") do
+      check_validation(:applicant_email, 'Applicant email must be a valid email address') do
         described_class.create_for(**valid_attrs.merge(applicant: applicant_with(email: nil)))
+      end
+    end
+
+    it 'should be invalid when email format is wrong' do
+      check_validation(:applicant_email, 'Applicant email must be a valid email address') do
+        described_class.create_for(**valid_attrs.merge(applicant: applicant_with(email: 'no-es-un-email')))
       end
     end
 
@@ -39,6 +45,12 @@ describe JobApplication do
     it 'should be invalid when applicant_birth_date is blank' do
       check_validation(:applicant_birth_date, "Applicant birth date can't be blank") do
         described_class.create_for(**valid_attrs.merge(applicant: applicant_with(birth_date: nil)))
+      end
+    end
+
+    it 'should be invalid when birth date does not match YYYY-MM-DD' do
+      check_validation(:applicant_birth_date, 'Applicant birth date must be in YYYY-MM-DD format') do
+        described_class.create_for(**valid_attrs.merge(applicant: applicant_with(birth_date: '20-04-1998')))
       end
     end
 
