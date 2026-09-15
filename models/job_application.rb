@@ -15,18 +15,19 @@ class JobApplication
   validate :applicant_birth_date_cant_be_in_the_future
 
   def initialize(applicant:, offer:, application_date:)
-    @applicant_email = applicant.email
-    @job_offer = offer
-    @job_offer_id = offer&.id
-    @applicant_name = applicant.name
-    @applicant_surname = applicant.surname
-    @applicant_birth_date = applicant.birth_date
-    @application_date = application_date
+    assign_attributes(applicant:, offer:, application_date:)
     validate!
   end
 
   def self.create_for(applicant:, offer:, application_date:)
     JobApplication.new(applicant:, offer:, application_date:)
+  end
+
+  def self.restore(id:, applicant:, offer:, application_date:)
+    application = allocate
+    application.send(:assign_attributes, applicant:, offer:, application_date:)
+    application.id = id
+    application
   end
 
   def process
@@ -40,6 +41,16 @@ class JobApplication
   end
 
   private
+
+  def assign_attributes(applicant:, offer:, application_date:)
+    @applicant_email = applicant.email
+    @job_offer = offer
+    @job_offer_id = offer&.id
+    @applicant_name = applicant.name
+    @applicant_surname = applicant.surname
+    @applicant_birth_date = applicant.birth_date
+    @application_date = application_date
+  end
 
   def applicant_birth_date_cant_be_in_the_future
     return if applicant_birth_date.blank?

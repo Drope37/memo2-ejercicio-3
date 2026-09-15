@@ -30,8 +30,6 @@ class JobApplicationRepository < BaseRepository
     applicant = Applicant.new(email: a_record[:applicant_email], name: a_record[:applicant_name],
                               surname: a_record[:applicant_surname],
                               birth_date: a_record[:applicant_birth_date].strftime('%Y-%m-%d'))
-    application = JobApplication.create_for(applicant:, offer: job_offer, application_date: a_record[:created_on])
-    application.id = a_record[:id]
-    application
+    JobApplication.restore(id: a_record[:id], applicant:, offer: job_offer, application_date: a_record[:created_on])
   end
 end
