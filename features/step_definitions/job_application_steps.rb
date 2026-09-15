@@ -102,11 +102,3 @@ end
 Then('I should receive a duplicated application error message') do
   page.should have_content(DuplicatedApplicationError.new.message)
 end
-
-# And('today is {string}') do |date|
-#  page.driver.post '/date/', 'date' => date
-# end
-
-# Then(/^I should receive an Age restriction error message$/) do
-#  page.should have_content('You must be an adult'.freeze)
-# end
