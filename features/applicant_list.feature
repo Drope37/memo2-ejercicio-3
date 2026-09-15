@@ -4,11 +4,10 @@ Feature: Applicant List to Job Offer
     To assess all candidates that applied
 
     Background:
-        Given I am logged in as a job offerer
+        Given I am logged in as job offerer
         Given I create a new offer with "Python Developer" as the title
         Given I access the my offers list page
 
-    @wip
     Scenario: AL1 - There are no job applicants
         When I see the applicants list for "Python Developer"
         Then I should not see the postulant list
