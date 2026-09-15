@@ -1,3 +1,5 @@
+NO_APPLICATIONS_MESSAGE = 'There are not applications for this offer'.freeze
+
 Given('I access the my offers list page') do
   visit '/job_offers/my'
 end
@@ -9,7 +11,7 @@ When('I see the applicants list for {string}') do |job_offer_name|
 end
 
 Then('I should not see the postulant list') do
-  pending # Write code here that turns the phrase above into concrete actions
+  page.should have_content(NO_APPLICATIONS_MESSAGE)
 end
 
 Given('someone applied with the email {string}') do |_string|

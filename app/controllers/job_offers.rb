@@ -34,6 +34,7 @@ JobVacancy::App.controllers :job_offers do
   end
 
   get :applicants, with: :offer_id do
+    render 'job_offers/applicants'
   end
 
   post :search do
