@@ -52,4 +52,37 @@ describe JobApplicationRepository do
       expect(repository.exists_for?(email: 'someone-else@test.com', job_offer:)).to be false
     end
   end
+
+  describe 'get_applicants_for' do
+    it 'should return an empty array when the offer has no applicants' do
+      expect(repository.get_applicants_for(job_offer:)).to eq []
+    end
+
+    context 'when other offers also have applicants' do
+      before(:each) do
+        repository.save(JobApplication.create_for(**valid_attrs))
+        repository.save(JobApplication.create_for(**valid_attrs.merge(offer: other_job_offer)))
+      end
+
+      it 'should return only the applicants of that offer' do
+        applicants = repository.get_applicants_for(job_offer:)
+        expect(applicants.map(&:applicant_email)).to eq(['joe@doe.com'])
+      end
+    end
+
+    context 'when there is a historical applicant that would fail current validation rules' do
+      before(:each) do
+        repository.send(:dataset).insert(
+          applicant_name: 'Kid', applicant_surname: 'Perez', applicant_email: 'kid@test.com',
+          applicant_birth_date: Date.new(2015, 1, 1), job_offer_id: job_offer.id,
+          created_on: Date.new(2016, 1, 1), updated_on: Date.new(2016, 1, 1)
+        )
+      end
+
+      it 'should include it in the results without raising' do
+        emails = repository.get_applicants_for(job_offer:).map(&:applicant_email)
+        expect(emails).to include('kid@test.com')
+      end
+    end
+  end
 end

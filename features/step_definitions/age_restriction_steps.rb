@@ -7,6 +7,7 @@ end
 
 Given('today is {string}') do |date|
   page.driver.post '/date', 'date' => date
+  raise "date endpoint returned #{page.driver.response.status}" unless page.driver.response.status == 200
 end
 
 Then('I should receive an age restriction error message') do

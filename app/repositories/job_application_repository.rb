@@ -6,6 +6,12 @@ class JobApplicationRepository < BaseRepository
     dataset.where(job_offer_id: job_offer.id, applicant_email: email).any?
   end
 
+  def get_applicants_for(job_offer:)
+    dataset.where(job_offer_id: job_offer.id)
+           .order(:applicant_name)
+           .map { |a_record| build_application(a_record, job_offer) }
+  end
+
   protected
 
   def changeset(application)
@@ -16,5 +22,14 @@ class JobApplicationRepository < BaseRepository
       applicant_birth_date: application.parsed_birth_date,
       job_offer_id: application.job_offer.id
     }
+  end
+
+  private
+
+  def build_application(a_record, job_offer)
+    applicant = Applicant.new(email: a_record[:applicant_email], name: a_record[:applicant_name],
+                              surname: a_record[:applicant_surname],
+                              birth_date: a_record[:applicant_birth_date].strftime('%Y-%m-%d'))
+    JobApplication.restore(id: a_record[:id], applicant:, offer: job_offer, application_date: a_record[:created_on])
   end
 end
