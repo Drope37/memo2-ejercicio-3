@@ -14,10 +14,14 @@ Then('I should not see the postulant list') do
   page.should have_content(NO_APPLICATIONS_MESSAGE)
 end
 
-Given('someone applied with the email {string}') do |_string|
-  pending # Write code here that turns the phrase above into concrete actions
+Given('someone applied with the email {string}') do |email|
+  applicant = Applicant.new(email:, name: 'Juan', surname: 'Perez', birth_date: '1998-04-20')
+  jo = JobOfferRepository.new.search_by_title('Python Developer'.freeze).first
+  @job_application = JobApplication.create_for(applicant:, offer: jo,
+                                               application_date: Date.new(2026, 9, 13))
+  JobApplicationRepository.new.save @job_application
 end
 
-Then('I see the applicant with email {string}') do |_string|
-  pending # Write code here that turns the phrase above into concrete actions
+Then('I see the applicant with email {string}') do |email|
+  page.should have_selector('tr', text: email)
 end

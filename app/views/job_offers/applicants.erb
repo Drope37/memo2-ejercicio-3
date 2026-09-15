@@ -1,3 +1,32 @@
 <h1>Current Job Applicants</h1>
 
+<% if @applicants.empty? %>
 <h2>There are not applications for this offer</h2>
+<% else %>
+<table class="table table-bordered">
+  <tr>
+    <th>Applicant email</th>
+    <th>Applicant name</th>
+    <th>Applicant surname</th>
+    <th>Applicant birthdate</th>
+  </tr>
+  <% @applicants.each do | applicant| %>
+
+    <tr>
+      <td>
+        <%= applicant.applicant_email %>
+      </td>
+      <td>
+        <%= applicant.applicant_name %>
+      </td>
+      <td>
+        <%= applicant.applicant_surname %>
+      </td>
+      <td>
+        <%= applicant.applicant_birth_date %>
+      </td>
+    </tr>
+  <% end %>
+
+</table>
+<% end %>

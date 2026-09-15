@@ -12,7 +12,6 @@ Feature: Applicant List to Job Offer
         When I see the applicants list for "Python Developer"
         Then I should not see the postulant list
 
-    @wip
     Scenario: AL2 - There are job applicants
         Given someone applied with the email "applicant@test.com"
         And someone applied with the email "test@applicant.com"

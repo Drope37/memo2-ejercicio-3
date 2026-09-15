@@ -34,6 +34,10 @@ JobVacancy::App.controllers :job_offers do
   end
 
   get :applicants, with: :offer_id do
+    repo = JobApplicationRepository.new
+    @job_offer = JobOfferRepository.new.find(params[:offer_id])
+    @applicants = repo.get_applicants_for(job_offer: @job_offer)
+
     render 'job_offers/applicants'
   end
 
