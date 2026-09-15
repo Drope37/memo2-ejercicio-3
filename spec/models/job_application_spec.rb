@@ -24,6 +24,12 @@ describe JobApplication do
       end
     end
 
+    it 'should be invalid when email domain has no literal dot' do
+      check_validation(:applicant_email, 'Applicant email must be a valid email address') do
+        described_class.create_for(**valid_attrs.merge(applicant: applicant_with(email: 'user@domainXcom')))
+      end
+    end
+
     it 'should be invalid when applicant_name is blank' do
       check_validation(:applicant_name, "Applicant name can't be blank") do
         described_class.create_for(**valid_attrs.merge(applicant: applicant_with(name: nil)))

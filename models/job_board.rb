@@ -15,8 +15,6 @@ class JobBoard
       raise DuplicatedApplicationError
     end
 
-    applicant = Applicant.new(email:, name: applicant_name, surname: applicant_surname,
-                              birth_date: applicant_birth_date)
     @job_application = JobApplication.create_for(applicant:, offer: @job_offer,
                                                  application_date: @clock_repository.current_date)
     @job_application_repository.save(@job_application)

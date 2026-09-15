@@ -4,7 +4,7 @@ class JobApplication
   attr_accessor :applicant_email, :job_offer, :applicant_name, :applicant_surname, :applicant_birth_date,
                 :application_date, :id, :job_offer_id, :created_on, :updated_on
 
-  VALID_EMAIL_REGEX = /\A[\w+-.]+@[a-z\d-]+(.[a-z]+)*.[a-z]+\z/i
+  VALID_EMAIL_REGEX = /\A[\w+\-.]+@[a-z\d-]+(\.[a-z]+)*\.[a-z]+\z/i
   VALID_DATE_REGEX = /\A\d{4}-\d{2}-\d{2}\z/
 
   validates :applicant_email, format: { with: VALID_EMAIL_REGEX, message: 'must be a valid email address' }
