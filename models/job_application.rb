@@ -3,6 +3,7 @@ class JobApplication
 
   attr_accessor :applicant_email, :job_offer, :applicant_name, :applicant_surname, :applicant_birth_date,
                 :application_date, :id, :job_offer_id, :created_on, :updated_on
+  attr_reader :applicant
 
   VALID_EMAIL_REGEX = /\A[\w+\-.]+@[a-z\d-]+(\.[a-z]+)*\.[a-z]+\z/i
   VALID_DATE_REGEX = /\A\d{4}-\d{2}-\d{2}\z/
@@ -25,13 +26,6 @@ class JobApplication
 
   def self.create_for(applicant:, offer:, application_date:)
     JobApplication.new(applicant:, offer:, application_date:)
-  end
-
-  def self.restore(id:, applicant:, offer:, application_date:)
-    application = allocate
-    application.send(:assign_attributes, applicant:, offer:, application_date:)
-    application.id = id
-    application
   end
 
   def parsed_birth_date

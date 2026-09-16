@@ -18,7 +18,7 @@ class JobApplicationDoubleRepository
   end
 
   def get_applicants_for(job_offer:)
-    self.class.storage.select { |application| application.job_offer_id == job_offer.id }
+    self.class.storage.select { |application| application.job_offer_id == job_offer.id }.map(&:applicant)
   end
 
   def delete_all_for(job_offer)

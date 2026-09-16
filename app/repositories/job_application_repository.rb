@@ -9,7 +9,7 @@ class JobApplicationRepository < BaseRepository
   def get_applicants_for(job_offer:)
     dataset.where(job_offer_id: job_offer.id)
            .order(:applicant_name)
-           .map { |a_record| build_application(a_record, job_offer) }
+           .map { |a_record| build_applicant(a_record) }
   end
 
   def delete_all_for(job_offer)
@@ -30,10 +30,9 @@ class JobApplicationRepository < BaseRepository
 
   private
 
-  def build_application(a_record, job_offer)
-    applicant = Applicant.new(email: a_record[:applicant_email], name: a_record[:applicant_name],
-                              surname: a_record[:applicant_surname],
-                              birth_date: a_record[:applicant_birth_date].strftime('%Y-%m-%d'))
-    JobApplication.restore(id: a_record[:id], applicant:, offer: job_offer, application_date: a_record[:created_on])
+  def build_applicant(a_record)
+    Applicant.new(email: a_record[:applicant_email], name: a_record[:applicant_name],
+                  surname: a_record[:applicant_surname],
+                  birth_date: a_record[:applicant_birth_date].strftime('%Y-%m-%d'))
   end
 end

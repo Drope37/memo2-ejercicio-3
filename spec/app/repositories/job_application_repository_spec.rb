@@ -66,7 +66,7 @@ describe JobApplicationRepository do
 
       it 'should return only the applicants of that offer' do
         applicants = repository.get_applicants_for(job_offer:)
-        expect(applicants.map(&:applicant_email)).to eq(['joe@doe.com'])
+        expect(applicants.map(&:email)).to eq(['joe@doe.com'])
       end
     end
 
@@ -80,7 +80,7 @@ describe JobApplicationRepository do
       end
 
       it 'should include it in the results without raising' do
-        emails = repository.get_applicants_for(job_offer:).map(&:applicant_email)
+        emails = repository.get_applicants_for(job_offer:).map(&:email)
         expect(emails).to include('kid@test.com')
       end
     end

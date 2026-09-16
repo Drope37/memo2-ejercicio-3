@@ -104,7 +104,7 @@ describe JobBoard do
     it 'should receive a list with the applicant who applied for the job' do
       job_board.apply_to_offer(**applicant_params)
       applicants = job_board.get_job_applicants(offer_id: job_offer.id, user: owner)
-      expect(applicants.map(&:applicant_email)).to eq(['juan@perez.com'])
+      expect(applicants.map(&:email)).to eq(['juan@perez.com'])
     end
 
     it 'should receive a list of the applicants who actually applied for the job' do
@@ -112,7 +112,7 @@ describe JobBoard do
       job_board.apply_to_offer(email: 'jose@nandez.com', offer_id: job_offer.id, applicant_name: 'jose',
                                applicant_surname: 'nandez', applicant_birth_date: '2000-10-21')
       applicants = job_board.get_job_applicants(offer_id: job_offer.id, user: owner)
-      expect(applicants.map(&:applicant_email)).to eq(%w[juan@perez.com jose@nandez.com])
+      expect(applicants.map(&:email)).to eq(%w[juan@perez.com jose@nandez.com])
     end
 
     it 'Should receive an error if i try to get the applicants list of an inexistent offer' do
