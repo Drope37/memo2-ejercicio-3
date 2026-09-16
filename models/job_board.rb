@@ -11,9 +11,7 @@ class JobBoard
     @job_offer = @job_offer_repository.find(offer_id)
     applicant = Applicant.new(email:, name: applicant_name, surname: applicant_surname,
                               birth_date: applicant_birth_date)
-    if @job_application_repository.exists_for?(job_offer: @job_offer, email: applicant.email)
-      raise DuplicatedApplicationError
-    end
+    raise DuplicatedApplicationError if email_has_applied_to?(offer: @job_offer, email: applicant.email)
 
     @job_application = JobApplication.create_for(applicant:, offer: @job_offer,
                                                  application_date: @clock_repository.current_date)
@@ -25,8 +23,10 @@ class JobBoard
     @job_application_repository.exists_for?(email:, job_offer: offer)
   end
 
-  def get_job_applicants(offer_id:)
+  def get_job_applicants(offer_id:, user:)
     job_offer = @job_offer_repository.find(offer_id)
+    raise UnauthorizedOfferAccessError unless job_offer.owned_by?(user)
+
     @job_application_repository.get_applicants_for(job_offer:)
   rescue Sequel::NoMatchingRow
     raise InexistentOfferError

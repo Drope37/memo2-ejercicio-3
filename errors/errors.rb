@@ -29,3 +29,11 @@ class InexistentOfferError < StandardError
     super
   end
 end
+
+class UnauthorizedOfferAccessError < StandardError
+  DEFAULT_MESSAGE = 'Unauthorized offer access'.freeze
+
+  def initialize(msg = DEFAULT_MESSAGE)
+    super
+  end
+end

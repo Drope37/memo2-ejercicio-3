@@ -33,6 +33,13 @@ describe JobBoard do
     offer
   end
 
+  def other_owner
+    user = User.new(name: 'Joe', email: 'joe@doe.com', crypted_password: 'secure_pwd')
+    UserDoubleRepository.new.save(user)
+    user.id = 2
+    user
+  end
+
   describe 'valid?' do
     before(:each) do
       allow_any_instance_of(JobApplication).to receive(:process)
@@ -85,12 +92,12 @@ describe JobBoard do
     end
 
     it 'should receive an empty list if there are not any applicants for a job' do
-      expect(job_board.get_job_applicants(offer_id: job_offer.id)).to eq []
+      expect(job_board.get_job_applicants(offer_id: job_offer.id, user: owner)).to eq []
     end
 
     it 'should receive a list with the applicant who applied for the job' do
       job_board.apply_to_offer(**applicant_params)
-      applicants = job_board.get_job_applicants(offer_id: job_offer.id)
+      applicants = job_board.get_job_applicants(offer_id: job_offer.id, user: owner)
       expect(applicants.map(&:applicant_email)).to eq(['juan@perez.com'])
     end
 
@@ -98,14 +105,21 @@ describe JobBoard do
       job_board.apply_to_offer(**applicant_params)
       job_board.apply_to_offer(email: 'jose@nandez.com', offer_id: job_offer.id, applicant_name: 'jose',
                                applicant_surname: 'nandez', applicant_birth_date: '2000-10-21')
-      applicants = job_board.get_job_applicants(offer_id: job_offer.id)
+      applicants = job_board.get_job_applicants(offer_id: job_offer.id, user: owner)
       expect(applicants.map(&:applicant_email)).to eq(['juan@perez.com', 'jose@nandez.com'])
     end
 
     it 'Should receive an error if i try to get the applicants list of an inexistent offer' do
       expect do
-        job_board.get_job_applicants(offer_id: 99)
+        job_board.get_job_applicants(offer_id: 99, user: owner)
       end.to raise_error(InexistentOfferError)
+    end
+
+    it 'Should receive an error if i try to get the applicants list of another owner' do
+      job_board.apply_to_offer(**applicant_params)
+      expect do
+        job_board.get_job_applicants(offer_id: job_offer.id, user: other_owner)
+      end.to raise_error(UnauthorizedOfferAccessError)
     end
   end
 end

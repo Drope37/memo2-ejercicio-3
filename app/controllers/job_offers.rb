@@ -38,7 +38,7 @@ JobVacancy::App.controllers :job_offers do
     @job_board = JobBoard.new(job_offer_repository: JobOfferRepository.new,
                               job_application_repository: JobApplicationRepository.new,
                               clock_repository: ClockRepository.new)
-    @applicants = @job_board.get_job_applicants(offer_id: params[:offer_id])
+    @applicants = @job_board.get_job_applicants(offer_id: params[:offer_id], user: current_user)
     render 'job_offers/applicants'
   rescue InexistentOfferError => e
     flash[:error] = e.message
