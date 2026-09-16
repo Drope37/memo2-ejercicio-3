@@ -8,7 +8,7 @@ class JobBoard
   end
 
   def apply_to_offer(email:, offer_id:, applicant_name:, applicant_surname:, applicant_birth_date:)
-    @job_offer = @job_offer_repository.find(offer_id)
+    @job_offer = find_offer(offer_id)
     applicant = Applicant.new(email:, name: applicant_name, surname: applicant_surname,
                               birth_date: applicant_birth_date)
     raise DuplicatedApplicationError if email_has_applied_to?(offer: @job_offer, email: applicant.email)
@@ -24,11 +24,26 @@ class JobBoard
   end
 
   def get_job_applicants(offer_id:, user:)
-    job_offer = @job_offer_repository.find(offer_id)
-    raise UnauthorizedOfferAccessError unless job_offer.owned_by?(user)
-
+    job_offer = find_owned_offer(offer_id:, user:)
     @job_application_repository.get_applicants_for(job_offer:)
+  end
+
+  def find_offer_for_edit(offer_id:, user:)
+    find_owned_offer(offer_id:, user:)
+  end
+
+  private
+
+  def find_offer(offer_id)
+    @job_offer_repository.find(offer_id)
   rescue Sequel::NoMatchingRow
     raise InexistentOfferError
+  end
+
+  def find_owned_offer(offer_id:, user:)
+    job_offer = find_offer(offer_id)
+    raise UnauthorizedOfferAccessError unless job_offer.owned_by?(user)
+
+    job_offer
   end
 end

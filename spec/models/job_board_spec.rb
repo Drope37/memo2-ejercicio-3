@@ -122,4 +122,22 @@ describe JobBoard do
       end.to raise_error(UnauthorizedOfferAccessError)
     end
   end
+
+  describe 'find_offer_for_edit' do
+    it 'returns the offer when the current user is its owner' do
+      expect(job_board.find_offer_for_edit(offer_id: job_offer.id, user: owner)).to eq(job_offer)
+    end
+
+    it 'raises an error when the current user is not the owner' do
+      expect do
+        job_board.find_offer_for_edit(offer_id: job_offer.id, user: other_owner)
+      end.to raise_error(UnauthorizedOfferAccessError)
+    end
+
+    it 'raises an error when the offer does not exist' do
+      expect do
+        job_board.find_offer_for_edit(offer_id: 99, user: owner)
+      end.to raise_error(InexistentOfferError)
+    end
+  end
 end

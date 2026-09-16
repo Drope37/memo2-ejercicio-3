@@ -21,13 +21,12 @@ JobVacancy::App.controllers :job_offers do
   end
 
   get :edit, with: :offer_id do
-    @jo = JobOfferRepository.new.find(params[:offer_id])
-    unless @jo.owned_by?(current_user)
-      flash[:error] = UnauthorizedOfferAccessError.new.message
-      redirect '/job_offers/my'
-    end
-    @job_offer = JobOfferForm.from(@jo)
+    job_offer = build_job_board.find_offer_for_edit(offer_id: params[:offer_id], user: current_user)
+    @job_offer = JobOfferForm.from(job_offer)
     render 'job_offers/edit'
+  rescue InexistentOfferError, UnauthorizedOfferAccessError => e
+    flash[:error] = e.message
+    redirect '/job_offers/my'
   end
 
   get :apply, with: :offer_id do
@@ -38,10 +37,7 @@ JobVacancy::App.controllers :job_offers do
   end
 
   get :applicants, with: :offer_id do
-    @job_board = JobBoard.new(job_offer_repository: JobOfferRepository.new,
-                              job_application_repository: JobApplicationRepository.new,
-                              clock_repository: ClockRepository.new)
-    @applicants = @job_board.get_job_applicants(offer_id: params[:offer_id], user: current_user)
+    @applicants = build_job_board.get_job_applicants(offer_id: params[:offer_id], user: current_user)
     render 'job_offers/applicants'
   rescue InexistentOfferError, UnauthorizedOfferAccessError => e
     flash[:error] = e.message
@@ -54,11 +50,8 @@ JobVacancy::App.controllers :job_offers do
   end
 
   post :apply, with: :offer_id do
-    @job_board = JobBoard.new(job_offer_repository: JobOfferRepository.new,
-                              job_application_repository: JobApplicationRepository.new,
-                              clock_repository: ClockRepository.new)
-    @job_board.apply_to_offer(email: applicant_email, offer_id: params[:offer_id], applicant_name:,
-                              applicant_surname:, applicant_birth_date:)
+    build_job_board.apply_to_offer(email: applicant_email, offer_id: params[:offer_id], applicant_name:,
+                                   applicant_surname:, applicant_birth_date:)
     flash[:success] = 'Contact information sent.'
     redirect '/job_offers'
   rescue DuplicatedApplicationError, AgeRestrictionApplicationError => e
