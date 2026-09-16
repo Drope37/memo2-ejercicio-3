@@ -42,7 +42,7 @@ describe JobBoard do
 
   describe 'valid?' do
     before(:each) do
-      allow_any_instance_of(JobApplication).to receive(:process)
+      allow(JobVacancy::App).to receive(:deliver)
     end
 
     let(:applicant_params) do
@@ -53,6 +53,12 @@ describe JobBoard do
     it 'I can apply to a job' do
       job_board.apply_to_offer(**applicant_params)
       expect(job_board.email_has_applied_to?(email: 'juan@perez.com', offer: job_offer)).to eq true
+    end
+
+    it 'notifies the offerer with the applicant contact info' do
+      expect(JobVacancy::App).to receive(:deliver)
+        .with(:notification, :contact_info_email, having_attributes(applicant_email: 'juan@perez.com'))
+      job_board.apply_to_offer(**applicant_params)
     end
 
     it 'raises/rejects when the email already applied to that offer' do

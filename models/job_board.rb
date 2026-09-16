@@ -16,7 +16,7 @@ class JobBoard
     @job_application = JobApplication.create_for(applicant:, offer: @job_offer,
                                                  application_date: @clock_repository.current_date)
     @job_application_repository.save(@job_application)
-    @job_application.process
+    notify_offerer(@job_application)
   end
 
   def email_has_applied_to?(email:, offer:)
@@ -49,5 +49,12 @@ class JobBoard
     raise UnauthorizedOfferAccessError unless job_offer.owned_by?(user)
 
     job_offer
+  end
+
+  # NOTE: calling the framework's mailer directly here breaks hexagonal architecture
+  # (the application layer shouldn't depend on infrastructure/framework code). Left as-is
+  # per course guidance so JobBoard specs can stub the real mailer without an extra adapter.
+  def notify_offerer(job_application)
+    JobVacancy::App.deliver(:notification, :contact_info_email, job_application)
   end
 end
