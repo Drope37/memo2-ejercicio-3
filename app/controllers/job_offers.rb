@@ -21,8 +21,9 @@ JobVacancy::App.controllers :job_offers do
   end
 
   get :edit, with: :offer_id do
-    @job_offer = JobOfferForm.from(JobOfferRepository.new.find(params[:offer_id]))
-    # TODO: validate the current user is the owner of the offer
+    @jo = JobOfferRepository.new.find(params[:offer_id])
+    halt 403 unless @jo.owned_by?(current_user)
+    @job_offer = JobOfferForm.from(@jo)
     render 'job_offers/edit'
   end
 
