@@ -38,8 +38,10 @@ JobVacancy::App.controllers :job_offers do
                               job_application_repository: JobApplicationRepository.new,
                               clock_repository: ClockRepository.new)
     @applicants = @job_board.get_job_applicants(offer_id: params[:offer_id])
-
     render 'job_offers/applicants'
+  rescue InexistentOfferError => e
+    flash[:error] = e.message
+    redirect '/job_offers/my'
   end
 
   post :search do

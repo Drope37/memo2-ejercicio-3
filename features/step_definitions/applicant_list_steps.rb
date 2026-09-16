@@ -25,3 +25,11 @@ end
 Then('I see the applicant with email {string}') do |email|
   page.should have_selector('tr', text: email)
 end
+
+When('I try to see the applicants list for an inexistent offer') do
+  visit '/job_offers/applicants/999999'
+end
+
+Then('I should see an offer not found message') do
+  page.should have_content(InexistentOfferError.new.message)
+end
