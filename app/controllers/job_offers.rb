@@ -30,10 +30,12 @@ JobVacancy::App.controllers :job_offers do
   end
 
   get :apply, with: :offer_id do
-    @job_offer = JobOfferForm.from(JobOfferRepository.new.find(params[:offer_id]))
+    @job_offer = JobOfferForm.from(build_job_board.find_offer_for_apply(offer_id: params[:offer_id]))
     @job_application = JobApplicationForm.new
-    # TODO: validate the current user is the owner of the offer
     render 'job_offers/apply'
+  rescue InexistentOfferError => e
+    flash[:error] = e.message
+    redirect '/job_offers'
   end
 
   get :applicants, with: :offer_id do

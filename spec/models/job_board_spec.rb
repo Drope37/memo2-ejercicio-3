@@ -140,4 +140,16 @@ describe JobBoard do
       end.to raise_error(InexistentOfferError)
     end
   end
+
+  describe 'find_offer_for_apply' do
+    it 'returns the offer regardless of who is asking' do
+      expect(job_board.find_offer_for_apply(offer_id: job_offer.id)).to eq(job_offer)
+    end
+
+    it 'raises an error when the offer does not exist' do
+      expect do
+        job_board.find_offer_for_apply(offer_id: 99)
+      end.to raise_error(InexistentOfferError)
+    end
+  end
 end

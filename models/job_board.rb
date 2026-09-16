@@ -32,6 +32,10 @@ class JobBoard
     find_owned_offer(offer_id:, user:)
   end
 
+  def find_offer_for_apply(offer_id:)
+    find_offer(offer_id)
+  end
+
   private
 
   def find_offer(offer_id)
