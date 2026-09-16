@@ -6,7 +6,7 @@ class JobOfferDoubleRepository
   end
 
   def find(id)
-    self.class.storage.find { |job_offer| job_offer.id == id }
+    self.class.storage.find { |job_offer| job_offer.id == id } || raise(InexistentOfferError)
   end
 
   def save(job_offer)

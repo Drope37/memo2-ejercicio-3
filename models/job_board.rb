@@ -26,7 +26,9 @@ class JobBoard
   end
 
   def get_job_applicants(offer_id:)
-    @job_offer = @job_offer_repository.find(offer_id)
-    @job_application_repository.get_applicants_for(job_offer: @job_offer)
+    job_offer = @job_offer_repository.find(offer_id)
+    @job_application_repository.get_applicants_for(job_offer:)
+  rescue Sequel::NoMatchingRow
+    raise InexistentOfferError
   end
 end

@@ -101,5 +101,11 @@ describe JobBoard do
       applicants = job_board.get_job_applicants(offer_id: job_offer.id)
       expect(applicants.map(&:applicant_email)).to eq(['juan@perez.com', 'jose@nandez.com'])
     end
+
+    it 'Should receive an error if i try to get the applicants list of an inexistent offer' do
+      expect do
+        job_board.get_job_applicants(offer_id: 99)
+      end.to raise_error(InexistentOfferError)
+    end
   end
 end

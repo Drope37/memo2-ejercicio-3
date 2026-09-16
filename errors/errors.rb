@@ -21,3 +21,11 @@ class AgeRestrictionApplicationError < StandardError
     super
   end
 end
+
+class InexistentOfferError < StandardError
+  DEFAULT_MESSAGE = 'Inexistent offer'.freeze
+
+  def initialize(msg = DEFAULT_MESSAGE)
+    super
+  end
+end
