@@ -24,4 +24,9 @@ class JobBoard
   def email_has_applied_to?(email:, offer:)
     @job_application_repository.exists_for?(email:, job_offer: offer)
   end
+
+  def get_job_applicants(offer_id:)
+    @job_offer = @job_offer_repository.find(offer_id)
+    @job_application_repository.get_applicants_for(job_offer: @job_offer)
+  end
 end
