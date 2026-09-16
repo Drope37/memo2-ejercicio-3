@@ -42,7 +42,7 @@ describe JobBoard do
 
   describe 'valid?' do
     before(:each) do
-      allow_any_instance_of(JobApplication).to receive(:process)
+      allow(JobVacancy::App).to receive(:deliver)
     end
 
     let(:applicant_params) do
@@ -52,7 +52,13 @@ describe JobBoard do
 
     it 'I can apply to a job' do
       job_board.apply_to_offer(**applicant_params)
-      expect(job_board.email_has_applied_to?(email: 'juan@perez.com', offer: job_offer)).to eq true
+      expect(job_board.already_applied?(email: 'juan@perez.com', offer: job_offer)).to eq true
+    end
+
+    it 'notifies the offerer with the applicant contact info' do
+      expect(JobVacancy::App).to receive(:deliver)
+        .with(:notification, :contact_info_email, having_attributes(applicant_email: 'juan@perez.com'))
+      job_board.apply_to_offer(**applicant_params)
     end
 
     it 'raises/rejects when the email already applied to that offer' do
@@ -68,11 +74,11 @@ describe JobBoard do
                                  applicant_surname: 'perez', applicant_birth_date: '1998-10-21')
       end.to raise_error(ActiveModel::ValidationError)
 
-      expect(job_board.email_has_applied_to?(email: 'juan@perez.com', offer: job_offer)).to eq false
+      expect(job_board.already_applied?(email: 'juan@perez.com', offer: job_offer)).to eq false
     end
 
     it 'returns false when the email never applied' do
-      expect(job_board.email_has_applied_to?(email: 'nunca@aplico.com', offer: job_offer)).to eq false
+      expect(job_board.already_applied?(email: 'nunca@aplico.com', offer: job_offer)).to eq false
     end
 
     it 'allows applying to a different offer with the same email' do
@@ -106,7 +112,7 @@ describe JobBoard do
       job_board.apply_to_offer(email: 'jose@nandez.com', offer_id: job_offer.id, applicant_name: 'jose',
                                applicant_surname: 'nandez', applicant_birth_date: '2000-10-21')
       applicants = job_board.get_job_applicants(offer_id: job_offer.id, user: owner)
-      expect(applicants.map(&:applicant_email)).to eq(['juan@perez.com', 'jose@nandez.com'])
+      expect(applicants.map(&:applicant_email)).to eq(%w[juan@perez.com jose@nandez.com])
     end
 
     it 'Should receive an error if i try to get the applicants list of an inexistent offer' do
@@ -120,6 +126,36 @@ describe JobBoard do
       expect do
         job_board.get_job_applicants(offer_id: job_offer.id, user: other_owner)
       end.to raise_error(UnauthorizedOfferAccessError)
+    end
+  end
+
+  describe 'find_offer_for_edit' do
+    it 'returns the offer when the current user is its owner' do
+      expect(job_board.find_offer_for_edit(offer_id: job_offer.id, user: owner)).to eq(job_offer)
+    end
+
+    it 'raises an error when the current user is not the owner' do
+      expect do
+        job_board.find_offer_for_edit(offer_id: job_offer.id, user: other_owner)
+      end.to raise_error(UnauthorizedOfferAccessError)
+    end
+
+    it 'raises an error when the offer does not exist' do
+      expect do
+        job_board.find_offer_for_edit(offer_id: 99, user: owner)
+      end.to raise_error(InexistentOfferError)
+    end
+  end
+
+  describe 'find_offer_for_apply' do
+    it 'returns the offer regardless of who is asking' do
+      expect(job_board.find_offer_for_apply(offer_id: job_offer.id)).to eq(job_offer)
+    end
+
+    it 'raises an error when the offer does not exist' do
+      expect do
+        job_board.find_offer_for_apply(offer_id: 99)
+      end.to raise_error(InexistentOfferError)
     end
   end
 end

@@ -22,8 +22,14 @@ JobVacancy::App.helpers do
   end
 
   def render_apply_form(offer_id)
-    @job_offer = JobOfferForm.from(JobOfferRepository.new.find(offer_id))
+    @job_offer = JobOfferForm.from(build_job_board.find_offer_for_apply(offer_id:))
     @job_application = JobApplicationForm.new
     render 'job_offers/apply'
+  end
+
+  def build_job_board
+    JobBoard.new(job_offer_repository: JobOfferRepository.new,
+                 job_application_repository: JobApplicationRepository.new,
+                 clock_repository: ClockRepository.new)
   end
 end

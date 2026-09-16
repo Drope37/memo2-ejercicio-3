@@ -16,3 +16,9 @@ Feature: Age restriction
       And I access the offer form
       When I apply with birth date: "2005-01-01"
       Then I should receive an age restriction error message
+
+      Scenario: AR3 - Can apply on the exact day the applicant turns 18 years old
+      Given today is "2026-09-16"
+      And I access the offer form
+      When I apply with birth date: "2008-09-16"
+      Then I should receive a mail with offerer info
