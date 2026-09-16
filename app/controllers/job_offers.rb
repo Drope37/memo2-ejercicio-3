@@ -21,8 +21,12 @@ JobVacancy::App.controllers :job_offers do
   end
 
   get :edit, with: :offer_id do
-    @job_offer = JobOfferForm.from(JobOfferRepository.new.find(params[:offer_id]))
-    # TODO: validate the current user is the owner of the offer
+    @jo = JobOfferRepository.new.find(params[:offer_id])
+    unless @jo.owned_by?(current_user)
+      flash[:error] = UnauthorizedOfferAccessError.new.message
+      redirect '/job_offers/my'
+    end
+    @job_offer = JobOfferForm.from(@jo)
     render 'job_offers/edit'
   end
 
@@ -34,11 +38,14 @@ JobVacancy::App.controllers :job_offers do
   end
 
   get :applicants, with: :offer_id do
-    repo = JobApplicationRepository.new
-    @job_offer = JobOfferRepository.new.find(params[:offer_id])
-    @applicants = repo.get_applicants_for(job_offer: @job_offer)
-
+    @job_board = JobBoard.new(job_offer_repository: JobOfferRepository.new,
+                              job_application_repository: JobApplicationRepository.new,
+                              clock_repository: ClockRepository.new)
+    @applicants = @job_board.get_job_applicants(offer_id: params[:offer_id], user: current_user)
     render 'job_offers/applicants'
+  rescue InexistentOfferError, UnauthorizedOfferAccessError => e
+    flash[:error] = e.message
+    redirect '/job_offers/my'
   end
 
   post :search do

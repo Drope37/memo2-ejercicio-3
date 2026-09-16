@@ -85,4 +85,15 @@ describe JobApplicationRepository do
       end
     end
   end
+
+  describe 'deleting the job offer' do
+    it 'should delete its job applications too' do
+      application = JobApplication.create_for(**valid_attrs)
+      repository.save(application)
+
+      JobOfferRepository.new.destroy(job_offer)
+
+      expect(repository.get_applicants_for(job_offer:)).to eq []
+    end
+  end
 end

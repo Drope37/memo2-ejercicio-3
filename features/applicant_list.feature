@@ -18,3 +18,11 @@ Feature: Applicant List to Job Offer
         When I see the applicants list for "Python Developer"
         Then I see the applicant with email "applicant@test.com"
         And I see the applicant with email "test@applicant.com"
+
+    Scenario: AL3 - The offer does not exist
+        When I try to see the applicants list for an inexistent offer
+        Then I should see an offer not found message
+
+    Scenario: AL4 - Another offerer cannot see my applicants
+        When another offerer tries to see the applicants list for "Python Developer"
+        Then I should see an unauthorized offer access message

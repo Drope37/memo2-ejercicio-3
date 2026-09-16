@@ -38,4 +38,8 @@ class JobOffer
   def old_offer?
     (Date.today - updated_on) >= 30
   end
+
+  def owned_by?(a_user)
+    user_id == a_user.id
+  end
 end

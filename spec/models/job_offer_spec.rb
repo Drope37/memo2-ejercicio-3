@@ -13,4 +13,22 @@ describe JobOffer do
       expect(job_offer).to be_valid
     end
   end
+
+  describe 'owned_by?' do
+    it 'should be true when the user is the owner' do
+      job_offer = described_class.new(title: 'a title', user_id: 1)
+      user = User.new(name: 'Joe', email: 'joe@doe.com', crypted_password: 'secure_pwd')
+      user.id = 1
+
+      expect(job_offer.owned_by?(user)).to eq true
+    end
+
+    it 'should be false when the user is not the owner' do
+      job_offer = described_class.new(title: 'a title', user_id: 1)
+      user = User.new(name: 'Ana', email: 'ana@doe.com', crypted_password: 'secure_pwd')
+      user.id = 2
+
+      expect(job_offer.owned_by?(user)).to eq false
+    end
+  end
 end

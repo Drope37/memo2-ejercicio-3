@@ -16,4 +16,8 @@ class JobApplicationDoubleRepository
       application.job_offer_id == job_offer.id && application.applicant_email.downcase == email.downcase
     end
   end
+
+  def get_applicants_for(job_offer:)
+    self.class.storage.select { |application| application.job_offer_id == job_offer.id }
+  end
 end
