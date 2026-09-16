@@ -14,4 +14,9 @@ class JobOfferDoubleRepository
     self.class.storage << job_offer
     true
   end
+
+  def destroy(job_offer)
+    self.class.storage.reject! { |offer| offer.id == job_offer.id }
+    true
+  end
 end

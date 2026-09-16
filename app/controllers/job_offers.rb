@@ -107,12 +107,11 @@ JobVacancy::App.controllers :job_offers do
   end
 
   delete :destroy do
-    @job_offer = JobOfferRepository.new.find(params[:offer_id])
-    if JobOfferRepository.new.destroy(@job_offer)
-      flash[:success] = 'Offer deleted'
-    else
-      flash.now[:error] = 'Title is mandatory'
-    end
+    build_job_board.remove_offer(offer_id: params[:offer_id], user: current_user)
+    flash[:success] = 'Offer deleted'
+    redirect 'job_offers/my'
+  rescue InexistentOfferError, UnauthorizedOfferAccessError => e
+    flash[:error] = e.message
     redirect 'job_offers/my'
   end
 end

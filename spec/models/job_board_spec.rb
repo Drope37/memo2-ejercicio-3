@@ -104,7 +104,7 @@ describe JobBoard do
     it 'should receive a list with the applicant who applied for the job' do
       job_board.apply_to_offer(**applicant_params)
       applicants = job_board.get_job_applicants(offer_id: job_offer.id, user: owner)
-      expect(applicants.map(&:applicant_email)).to eq(['juan@perez.com'])
+      expect(applicants.map(&:email)).to eq(['juan@perez.com'])
     end
 
     it 'should receive a list of the applicants who actually applied for the job' do
@@ -112,7 +112,7 @@ describe JobBoard do
       job_board.apply_to_offer(email: 'jose@nandez.com', offer_id: job_offer.id, applicant_name: 'jose',
                                applicant_surname: 'nandez', applicant_birth_date: '2000-10-21')
       applicants = job_board.get_job_applicants(offer_id: job_offer.id, user: owner)
-      expect(applicants.map(&:applicant_email)).to eq(%w[juan@perez.com jose@nandez.com])
+      expect(applicants.map(&:email)).to eq(%w[juan@perez.com jose@nandez.com])
     end
 
     it 'Should receive an error if i try to get the applicants list of an inexistent offer' do
@@ -155,6 +155,39 @@ describe JobBoard do
     it 'raises an error when the offer does not exist' do
       expect do
         job_board.find_offer_for_apply(offer_id: 99)
+      end.to raise_error(InexistentOfferError)
+    end
+  end
+
+  describe 'remove_offer' do
+    before(:each) do
+      allow(JobVacancy::App).to receive(:deliver)
+    end
+
+    it 'removes the offer when the current user is its owner' do
+      job_board.remove_offer(offer_id: job_offer.id, user: owner)
+      expect do
+        job_board.find_offer_for_apply(offer_id: job_offer.id)
+      end.to raise_error(InexistentOfferError)
+    end
+
+    it 'also removes the applications submitted to that offer' do
+      job_board.apply_to_offer(email: 'juan@perez.com', offer_id: job_offer.id, applicant_name: 'juan',
+                               applicant_surname: 'perez', applicant_birth_date: '1998-10-21')
+      job_board.remove_offer(offer_id: job_offer.id, user: owner)
+      remaining = JobApplicationDoubleRepository.storage.select { |a| a.job_offer_id == job_offer.id }
+      expect(remaining).to be_empty
+    end
+
+    it 'raises an error when the current user is not the owner' do
+      expect do
+        job_board.remove_offer(offer_id: job_offer.id, user: other_owner)
+      end.to raise_error(UnauthorizedOfferAccessError)
+    end
+
+    it 'raises an error when the offer does not exist' do
+      expect do
+        job_board.remove_offer(offer_id: 99, user: owner)
       end.to raise_error(InexistentOfferError)
     end
   end
