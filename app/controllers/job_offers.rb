@@ -22,7 +22,10 @@ JobVacancy::App.controllers :job_offers do
 
   get :edit, with: :offer_id do
     @jo = JobOfferRepository.new.find(params[:offer_id])
-    halt 403 unless @jo.owned_by?(current_user)
+    unless @jo.owned_by?(current_user)
+      flash[:error] = UnauthorizedOfferAccessError.new.message
+      redirect '/job_offers/my'
+    end
     @job_offer = JobOfferForm.from(@jo)
     render 'job_offers/edit'
   end
