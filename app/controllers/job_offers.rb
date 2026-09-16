@@ -40,7 +40,7 @@ JobVacancy::App.controllers :job_offers do
                               clock_repository: ClockRepository.new)
     @applicants = @job_board.get_job_applicants(offer_id: params[:offer_id], user: current_user)
     render 'job_offers/applicants'
-  rescue InexistentOfferError => e
+  rescue InexistentOfferError, UnauthorizedOfferAccessError => e
     flash[:error] = e.message
     redirect '/job_offers/my'
   end
