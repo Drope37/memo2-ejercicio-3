@@ -17,7 +17,7 @@
   <%= errors_for(@errors, :applicant_surname) %>
 
   <%= f.label :applicant_birth_date %>
- 	<%= f.text_field :applicant_birth_date, :placeholder => "YYYY-MM-DD" %>
+  <%= f.date_field :applicant_birth_date, :placeholder => "YYYY-MM-DD" %>
   <%= errors_for(@errors, :applicant_birth_date) %>
 
 	<hr/>
