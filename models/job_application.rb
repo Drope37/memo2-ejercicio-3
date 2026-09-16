@@ -30,6 +30,9 @@ class JobApplication
     application
   end
 
+  # NOTE: calling the framework's mailer directly from a domain object breaks hexagonal
+  # architecture (the domain shouldn't depend on infrastructure/framework code). Left as-is
+  # per course guidance so JobBoard specs can stub the real mailer without an extra adapter.
   def process
     JobVacancy::App.deliver(:notification, :contact_info_email, self)
   end
