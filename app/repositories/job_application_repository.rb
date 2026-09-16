@@ -12,6 +12,10 @@ class JobApplicationRepository < BaseRepository
            .map { |a_record| build_application(a_record, job_offer) }
   end
 
+  def delete_all_for(job_offer)
+    dataset.where(job_offer_id: job_offer.id).delete
+  end
+
   protected
 
   def changeset(application)

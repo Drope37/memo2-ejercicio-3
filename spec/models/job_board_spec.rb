@@ -158,4 +158,37 @@ describe JobBoard do
       end.to raise_error(InexistentOfferError)
     end
   end
+
+  describe 'remove_offer' do
+    before(:each) do
+      allow(JobVacancy::App).to receive(:deliver)
+    end
+
+    it 'removes the offer when the current user is its owner' do
+      job_board.remove_offer(offer_id: job_offer.id, user: owner)
+      expect do
+        job_board.find_offer_for_apply(offer_id: job_offer.id)
+      end.to raise_error(InexistentOfferError)
+    end
+
+    it 'also removes the applications submitted to that offer' do
+      job_board.apply_to_offer(email: 'juan@perez.com', offer_id: job_offer.id, applicant_name: 'juan',
+                               applicant_surname: 'perez', applicant_birth_date: '1998-10-21')
+      job_board.remove_offer(offer_id: job_offer.id, user: owner)
+      remaining = JobApplicationDoubleRepository.storage.select { |a| a.job_offer_id == job_offer.id }
+      expect(remaining).to be_empty
+    end
+
+    it 'raises an error when the current user is not the owner' do
+      expect do
+        job_board.remove_offer(offer_id: job_offer.id, user: other_owner)
+      end.to raise_error(UnauthorizedOfferAccessError)
+    end
+
+    it 'raises an error when the offer does not exist' do
+      expect do
+        job_board.remove_offer(offer_id: 99, user: owner)
+      end.to raise_error(InexistentOfferError)
+    end
+  end
 end

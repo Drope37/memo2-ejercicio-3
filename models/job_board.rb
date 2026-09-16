@@ -36,6 +36,12 @@ class JobBoard
     find_offer(offer_id)
   end
 
+  def remove_offer(offer_id:, user:)
+    job_offer = find_owned_offer(offer_id:, user:)
+    @job_application_repository.delete_all_for(job_offer)
+    @job_offer_repository.destroy(job_offer)
+  end
+
   private
 
   def find_offer(offer_id)

@@ -20,4 +20,8 @@ class JobApplicationDoubleRepository
   def get_applicants_for(job_offer:)
     self.class.storage.select { |application| application.job_offer_id == job_offer.id }
   end
+
+  def delete_all_for(job_offer)
+    self.class.storage.reject! { |application| application.job_offer_id == job_offer.id }
+  end
 end
