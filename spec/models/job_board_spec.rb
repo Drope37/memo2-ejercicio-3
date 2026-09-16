@@ -52,7 +52,7 @@ describe JobBoard do
 
     it 'I can apply to a job' do
       job_board.apply_to_offer(**applicant_params)
-      expect(job_board.email_has_applied_to?(email: 'juan@perez.com', offer: job_offer)).to eq true
+      expect(job_board.already_applied?(email: 'juan@perez.com', offer: job_offer)).to eq true
     end
 
     it 'notifies the offerer with the applicant contact info' do
@@ -74,11 +74,11 @@ describe JobBoard do
                                  applicant_surname: 'perez', applicant_birth_date: '1998-10-21')
       end.to raise_error(ActiveModel::ValidationError)
 
-      expect(job_board.email_has_applied_to?(email: 'juan@perez.com', offer: job_offer)).to eq false
+      expect(job_board.already_applied?(email: 'juan@perez.com', offer: job_offer)).to eq false
     end
 
     it 'returns false when the email never applied' do
-      expect(job_board.email_has_applied_to?(email: 'nunca@aplico.com', offer: job_offer)).to eq false
+      expect(job_board.already_applied?(email: 'nunca@aplico.com', offer: job_offer)).to eq false
     end
 
     it 'allows applying to a different offer with the same email' do
@@ -112,7 +112,7 @@ describe JobBoard do
       job_board.apply_to_offer(email: 'jose@nandez.com', offer_id: job_offer.id, applicant_name: 'jose',
                                applicant_surname: 'nandez', applicant_birth_date: '2000-10-21')
       applicants = job_board.get_job_applicants(offer_id: job_offer.id, user: owner)
-      expect(applicants.map(&:applicant_email)).to eq(['juan@perez.com', 'jose@nandez.com'])
+      expect(applicants.map(&:applicant_email)).to eq(%w[juan@perez.com jose@nandez.com])
     end
 
     it 'Should receive an error if i try to get the applicants list of an inexistent offer' do

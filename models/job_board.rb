@@ -8,18 +8,18 @@ class JobBoard
   end
 
   def apply_to_offer(email:, offer_id:, applicant_name:, applicant_surname:, applicant_birth_date:)
-    @job_offer = find_offer(offer_id)
+    job_offer = find_offer(offer_id)
     applicant = Applicant.new(email:, name: applicant_name, surname: applicant_surname,
                               birth_date: applicant_birth_date)
-    raise DuplicatedApplicationError if email_has_applied_to?(offer: @job_offer, email: applicant.email)
+    raise DuplicatedApplicationError if already_applied?(offer: job_offer, email: applicant.email)
 
-    @job_application = JobApplication.create_for(applicant:, offer: @job_offer,
-                                                 application_date: @clock_repository.current_date)
-    @job_application_repository.save(@job_application)
-    notify_offerer(@job_application)
+    job_application = JobApplication.create_for(applicant:, offer: job_offer,
+                                                application_date: @clock_repository.current_date)
+    @job_application_repository.save(job_application)
+    notify_offerer(job_application)
   end
 
-  def email_has_applied_to?(email:, offer:)
+  def already_applied?(email:, offer:)
     @job_application_repository.exists_for?(email:, job_offer: offer)
   end
 
