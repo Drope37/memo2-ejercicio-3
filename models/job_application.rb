@@ -19,6 +19,10 @@ class JobApplication
     raise AgeRestrictionApplicationError if minor?
   end
 
+  def minor?
+    @applicant.minor?(as_of: application_date)
+  end
+
   def self.create_for(applicant:, offer:, application_date:)
     JobApplication.new(applicant:, offer:, application_date:)
   end
@@ -37,24 +41,14 @@ class JobApplication
     JobVacancy::App.deliver(:notification, :contact_info_email, self)
   end
 
-  BIRTH_DATE_FORMAT = '%Y-%m-%d'.freeze
-
   def parsed_birth_date
-    Date.strptime(applicant_birth_date, BIRTH_DATE_FORMAT)
-  end
-
-  def minor?
-    return false if applicant_birth_date.blank?
-
-    birth_date = parsed_birth_date
-    return false if birth_date > application_date
-
-    age(birth_date, application_date) < 18
+    @applicant.parsed_birth_date
   end
 
   private
 
   def assign_attributes(applicant:, offer:, application_date:)
+    @applicant = applicant
     @applicant_email = applicant.email
     @job_offer = offer
     @job_offer_id = offer&.id
@@ -71,11 +65,5 @@ class JobApplication
     errors.add(:applicant_birth_date, "can't be in the future") if parsed_date > application_date
   rescue ArgumentError
     errors.add(:applicant_birth_date, 'must be a valid date')
-  end
-
-  def age(birth_date, application_date)
-    age = application_date.year - birth_date.year
-    age -= 1 if application_date < birth_date.next_year(age)
-    age
   end
 end
