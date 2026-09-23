@@ -35,7 +35,9 @@
 	                </button>
 	       <% end %>
        <% end %>
-		</td>	
+
+      <%= link_to 'Applicants', url_for(:job_offers, :applicants, :offer_id => offer.id), :class => "btn btn-info" %>
+    </td>
 	</tr>
 
   <% end %>

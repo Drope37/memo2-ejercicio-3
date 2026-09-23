@@ -42,3 +42,27 @@ In case of adding new gem, it may be require to rebuild the containers:
     # start containers forcing rebuild
     docker compose up -d --build --force-recreate
 
+## Commit convention
+
+Every commit message starts with a prefix and the number of the story it belongs to:
+
+    <prefix>-<story>: <description>
+
+| Prefix | When to use it |
+|--------|----------------|
+| `feat-x` | Adds or changes functionality. When it comes from a TDD cycle, the tests that drove it go in the same commit. |
+| `fix-x` | Fixes a defect in functionality that was already committed. |
+| `refactor-x` | Changes the structure of the code without changing its behaviour. It adds no tests and it does not share a commit with an implementation. |
+| `test-x` | Tests added after the BDD/TDD cycle, covering a case that was already implemented. |
+| `doc-x` | Documentation. This includes the Gherkin `.feature` files and specifications such as an `openapi.yml`. |
+
+`x` is the number of the story on the board. Changes that do not belong to any story — this
+README, the CI configuration, the development tooling — doesn't use anything.
+
+    feat-1: send the contact information to the offerer
+    doc-3: add the applicant list scenarios
+    refactor-2: inject the date provider into the job board
+    doc: document the commit convention
+
+A commit that implements a story together with the scenario that drives it is a `feat-x`.
+The `doc-x` prefix is for commits that only add or change documentation.

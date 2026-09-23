@@ -1,3 +1,4 @@
+require_relative '../../errors/errors'
 JobVacancy::App.controllers :job_offers do
   get :my do
     @offers = JobOfferRepository.new.find_by_owner(current_user)
@@ -20,16 +21,29 @@ JobVacancy::App.controllers :job_offers do
   end
 
   get :edit, with: :offer_id do
-    @job_offer = JobOfferForm.from(JobOfferRepository.new.find(params[:offer_id]))
-    # TODO: validate the current user is the owner of the offer
+    job_offer = build_job_board.find_offer_for_edit(offer_id: params[:offer_id], user: current_user)
+    @job_offer = JobOfferForm.from(job_offer)
     render 'job_offers/edit'
+  rescue InexistentOfferError, UnauthorizedOfferAccessError => e
+    flash[:error] = e.message
+    redirect '/job_offers/my'
   end
 
   get :apply, with: :offer_id do
-    @job_offer = JobOfferForm.from(JobOfferRepository.new.find(params[:offer_id]))
+    @job_offer = JobOfferForm.from(build_job_board.find_offer_for_apply(offer_id: params[:offer_id]))
     @job_application = JobApplicationForm.new
-    # TODO: validate the current user is the owner of the offer
     render 'job_offers/apply'
+  rescue InexistentOfferError => e
+    flash[:error] = e.message
+    redirect '/job_offers'
+  end
+
+  get :applicants, with: :offer_id do
+    @applicants = build_job_board.get_job_applicants(offer_id: params[:offer_id], user: current_user)
+    render 'job_offers/applicants'
+  rescue InexistentOfferError, UnauthorizedOfferAccessError => e
+    flash[:error] = e.message
+    redirect '/job_offers/my'
   end
 
   post :search do
@@ -38,12 +52,17 @@ JobVacancy::App.controllers :job_offers do
   end
 
   post :apply, with: :offer_id do
-    @job_offer = JobOfferRepository.new.find(params[:offer_id])
-    applicant_email = params[:job_application_form][:applicant_email]
-    @job_application = JobApplication.create_for(applicant_email, @job_offer)
-    @job_application.process
+    build_job_board.apply_to_offer(email: applicant_email, offer_id: params[:offer_id], applicant_name:,
+                                   applicant_surname:, applicant_birth_date:)
     flash[:success] = 'Contact information sent.'
     redirect '/job_offers'
+  rescue DuplicatedApplicationError, AgeRestrictionApplicationError => e
+    flash.now[:error] = e.message
+    render_apply_form(params[:offer_id])
+  rescue ActiveModel::ValidationError => e
+    @errors = e.model.errors
+    flash.now[:error] = 'Please review the errors'
+    render_apply_form(params[:offer_id])
   end
 
   post :create do
@@ -88,12 +107,11 @@ JobVacancy::App.controllers :job_offers do
   end
 
   delete :destroy do
-    @job_offer = JobOfferRepository.new.find(params[:offer_id])
-    if JobOfferRepository.new.destroy(@job_offer)
-      flash[:success] = 'Offer deleted'
-    else
-      flash.now[:error] = 'Title is mandatory'
-    end
+    build_job_board.remove_offer(offer_id: params[:offer_id], user: current_user)
+    flash[:success] = 'Offer deleted'
+    redirect 'job_offers/my'
+  rescue InexistentOfferError, UnauthorizedOfferAccessError => e
+    flash[:error] = e.message
     redirect 'job_offers/my'
   end
 end
